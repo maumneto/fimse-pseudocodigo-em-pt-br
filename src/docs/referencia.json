@@ -1,0 +1,224 @@
+{
+  "algoritmo": {
+    "descricao": "Início do programa. Dá um nome ao algoritmo e abre o bloco que termina em `fimalgoritmo`.",
+    "sintaxe": "algoritmo \"Nome\"\nvar\n   ...\ninicio\n   ...\nfimalgoritmo",
+    "exemplo": "algoritmo \"OlaMundo\"\ninicio\n   escreval(\"Olá, mundo!\")\nfimalgoritmo"
+  },
+  "fimalgoritmo": { "ver": "algoritmo" },
+  "var": {
+    "descricao": "Seção de declaração de variáveis. Cada linha declara um ou mais nomes e o tipo.",
+    "sintaxe": "var\n   nome1, nome2: tipo",
+    "exemplo": "var\n   idade: inteiro\n   nota1, nota2: real"
+  },
+  "inicio": {
+    "descricao": "Marca o começo dos comandos do algoritmo, função ou procedimento.",
+    "sintaxe": "inicio\n   comandos",
+    "exemplo": "inicio\n   leia(x)\n   escreval(x * 2)\nfimalgoritmo"
+  },
+  "const": {
+    "descricao": "Declara constantes: valores com nome que não mudam durante a execução.",
+    "sintaxe": "const\n   NOME = valor",
+    "exemplo": "const\n   PI = 3.14159\n   MAX = 100"
+  },
+  "tipo": {
+    "descricao": "Seção para criar tipos novos, como registros.",
+    "sintaxe": "tipo\n   Nome = registro\n      campo: tipo\n   fimregistro",
+    "exemplo": "tipo\n   Aluno = registro\n      nome: caractere\n      nota: real\n   fimregistro"
+  },
+  "registro": {
+    "descricao": "Agrupa campos de tipos diferentes em um único tipo. O acesso aos campos usa ponto: `aluno.nome`.",
+    "sintaxe": "Nome = registro\n   campo: tipo\nfimregistro",
+    "exemplo": "Ponto = registro\n   x, y: real\nfimregistro"
+  },
+  "fimregistro": { "ver": "registro" },
+  "se": {
+    "descricao": "Estrutura condicional: executa os comandos somente se a condição for verdadeira. O `senao` é opcional.",
+    "sintaxe": "se condição entao\n   comandos\nsenao\n   comandos\nfimse",
+    "exemplo": "se media >= 7 entao\n   escreval(\"Aprovado\")\nsenao\n   escreval(\"Reprovado\")\nfimse"
+  },
+  "entao": { "ver": "se" },
+  "senao": { "ver": "se" },
+  "fimse": { "ver": "se" },
+  "escolha": {
+    "descricao": "Seleção múltipla: compara uma expressão com vários valores. `outrocaso` trata qualquer valor não listado.",
+    "sintaxe": "escolha expressão\n   caso valor1, valor2\n      comandos\n   outrocaso\n      comandos\nfimescolha",
+    "exemplo": "escolha opcao\n   caso 1\n      escreval(\"Somar\")\n   caso 2\n      escreval(\"Subtrair\")\n   outrocaso\n      escreval(\"Opção inválida\")\nfimescolha"
+  },
+  "caso": { "ver": "escolha" },
+  "outrocaso": { "ver": "escolha" },
+  "fimescolha": { "ver": "escolha" },
+  "enquanto": {
+    "descricao": "Repetição com teste no início: repete enquanto a condição for verdadeira. Pode não executar nenhuma vez.",
+    "sintaxe": "enquanto condição faca\n   comandos\nfimenquanto",
+    "exemplo": "enquanto i <= 10 faca\n   escreval(i)\n   i <- i + 1\nfimenquanto"
+  },
+  "fimenquanto": { "ver": "enquanto" },
+  "faca": {
+    "descricao": "Encerra o cabeçalho de `enquanto` e de `para`. Os comandos seguintes formam o corpo da repetição.",
+    "sintaxe": "enquanto condição faca ... fimenquanto\npara i de 1 ate n faca ... fimpara",
+    "exemplo": "para i de 1 ate 5 faca\n   escreval(i)\nfimpara"
+  },
+  "para": {
+    "descricao": "Repetição com contador: a variável vai do valor inicial ao final, somando `passo` (1, se omitido).",
+    "sintaxe": "para variável de início ate fim [passo incremento] faca\n   comandos\nfimpara",
+    "exemplo": "para i de 10 ate 0 passo -2 faca\n   escreval(i)\nfimpara"
+  },
+  "de": { "ver": "para" },
+  "passo": { "ver": "para" },
+  "fimpara": { "ver": "para" },
+  "ate": {
+    "descricao": "No `para`, indica o valor final do contador. No `repita`, fecha o bloco com a condição de parada.",
+    "sintaxe": "para i de 1 ate n faca ... fimpara\nrepita ... ate condição",
+    "exemplo": "repita\n   leia(senha)\nate senha = 1234"
+  },
+  "repita": {
+    "descricao": "Repetição com teste no fim: executa pelo menos uma vez e para quando a condição do `ate` fica verdadeira.",
+    "sintaxe": "repita\n   comandos\nate condição",
+    "exemplo": "repita\n   escreva(\"Nota (0 a 10): \")\n   leia(nota)\nate (nota >= 0) e (nota <= 10)"
+  },
+  "retorne": {
+    "descricao": "Encerra a função e devolve um valor para quem a chamou.",
+    "sintaxe": "retorne expressão",
+    "exemplo": "funcao dobro(x: inteiro): inteiro\ninicio\n   retorne x * 2\nfimfuncao"
+  },
+  "interrompa": {
+    "descricao": "Sai imediatamente da repetição mais interna (`enquanto`, `para` ou `repita`).",
+    "sintaxe": "interrompa",
+    "exemplo": "enquanto verdadeiro faca\n   leia(x)\n   se x = 0 entao\n      interrompa\n   fimse\nfimenquanto"
+  },
+  "funcao": {
+    "descricao": "Sub-rotina que recebe parâmetros e devolve um valor com `retorne`.",
+    "sintaxe": "funcao nome(param: tipo): tipoRetorno\nvar\n   ...\ninicio\n   ...\n   retorne valor\nfimfuncao",
+    "exemplo": "funcao media(a, b: real): real\ninicio\n   retorne (a + b) / 2\nfimfuncao"
+  },
+  "fimfuncao": { "ver": "funcao" },
+  "procedimento": {
+    "descricao": "Sub-rotina que executa comandos e não devolve valor. Use `var` antes do parâmetro para passagem por referência.",
+    "sintaxe": "procedimento nome(param: tipo)\nvar\n   ...\ninicio\n   ...\nfimprocedimento",
+    "exemplo": "procedimento linha(n: inteiro)\nvar\n   i: inteiro\ninicio\n   para i de 1 ate n faca\n      escreva(\"-\")\n   fimpara\n   escreval(\"\")\nfimprocedimento"
+  },
+  "fimprocedimento": { "ver": "procedimento" },
+  "inteiro": {
+    "descricao": "Tipo numérico sem casas decimais: …, -2, -1, 0, 1, 2, …",
+    "sintaxe": "nome: inteiro",
+    "exemplo": "idade, quantidade: inteiro"
+  },
+  "real": {
+    "descricao": "Tipo numérico com casas decimais. Use ponto como separador: `3.14`.",
+    "sintaxe": "nome: real",
+    "exemplo": "salario: real"
+  },
+  "caractere": {
+    "descricao": "Tipo texto (cadeia de caracteres). Os valores ficam entre aspas duplas.",
+    "sintaxe": "nome: caractere",
+    "exemplo": "nome: caractere\n...\nnome <- \"Ana\""
+  },
+  "cadeia": {
+    "descricao": "Tipo texto (sinônimo de `caractere` em alguns livros).",
+    "sintaxe": "nome: cadeia",
+    "exemplo": "frase: cadeia"
+  },
+  "logico": {
+    "descricao": "Tipo lógico (booleano): `verdadeiro` ou `falso`.",
+    "sintaxe": "nome: logico",
+    "exemplo": "achou: logico\n...\nachou <- falso"
+  },
+  "vetor": {
+    "descricao": "Coleção de elementos do mesmo tipo, acessados por índice. Com duas faixas vira matriz.",
+    "sintaxe": "nome: vetor[inicio..fim] de tipo\nnome: vetor[1..L, 1..C] de tipo",
+    "exemplo": "notas: vetor[1..30] de real\n...\nnotas[1] <- 9.5"
+  },
+  "matriz": {
+    "descricao": "Coleção bidimensional (linhas × colunas). No VisuAlg, declare como `vetor` com duas faixas.",
+    "sintaxe": "nome: vetor[1..L, 1..C] de tipo",
+    "exemplo": "m: vetor[1..3, 1..3] de inteiro\n...\nm[2, 3] <- 7"
+  },
+  "e": {
+    "descricao": "Operador lógico E: verdadeiro somente se as duas condições forem verdadeiras.",
+    "sintaxe": "condição1 e condição2",
+    "exemplo": "se (idade >= 18) e (temCNH) entao"
+  },
+  "ou": {
+    "descricao": "Operador lógico OU: verdadeiro se pelo menos uma das condições for verdadeira.",
+    "sintaxe": "condição1 ou condição2",
+    "exemplo": "se (dia = 1) ou (dia = 7) entao"
+  },
+  "nao": {
+    "descricao": "Operador lógico NÃO: inverte o valor lógico.",
+    "sintaxe": "nao condição",
+    "exemplo": "enquanto nao achou faca"
+  },
+  "xou": {
+    "descricao": "Operador lógico OU exclusivo: verdadeiro se exatamente uma das condições for verdadeira.",
+    "sintaxe": "condição1 xou condição2",
+    "exemplo": "resultado <- a xou b"
+  },
+  "mod": {
+    "descricao": "Resto da divisão inteira (o mesmo que `%`).",
+    "sintaxe": "a mod b",
+    "exemplo": "se numero mod 2 = 0 entao\n   escreval(\"Par\")\nfimse"
+  },
+  "div": {
+    "descricao": "Quociente da divisão inteira (o mesmo que `\\`).",
+    "sintaxe": "a div b",
+    "exemplo": "dezenas <- numero div 10"
+  },
+  "verdadeiro": {
+    "descricao": "Valor lógico verdadeiro.",
+    "sintaxe": "verdadeiro",
+    "exemplo": "continuar <- verdadeiro"
+  },
+  "falso": {
+    "descricao": "Valor lógico falso.",
+    "sintaxe": "falso",
+    "exemplo": "achou <- falso"
+  },
+  "leia": {
+    "descricao": "Lê valores digitados pelo usuário e guarda nas variáveis.",
+    "sintaxe": "leia(variável1, variável2, ...)",
+    "exemplo": "escreva(\"Digite sua idade: \")\nleia(idade)"
+  },
+  "escreva": {
+    "descricao": "Mostra valores na tela, sem pular linha. Use `valor:tamanho:decimais` para formatar números.",
+    "sintaxe": "escreva(expressão1, expressão2, ...)",
+    "exemplo": "escreva(\"Total: \", total:8:2)"
+  },
+  "escreval": {
+    "descricao": "Mostra valores na tela e pula para a próxima linha.",
+    "sintaxe": "escreval(expressão1, expressão2, ...)",
+    "exemplo": "escreval(\"Média: \", media:5:2)"
+  },
+  "limpatela": {
+    "descricao": "Limpa a tela de saída.",
+    "sintaxe": "limpatela",
+    "exemplo": "limpatela\nescreval(\"Menu\")"
+  },
+  "abs": { "descricao": "Valor absoluto (módulo) de um número.", "sintaxe": "abs(x)", "exemplo": "distancia <- abs(a - b)" },
+  "raizq": { "descricao": "Raiz quadrada.", "sintaxe": "raizq(x)", "exemplo": "hipotenusa <- raizq(a^2 + b^2)" },
+  "quad": { "descricao": "Quadrado de um número (x²).", "sintaxe": "quad(x)", "exemplo": "area <- quad(lado)" },
+  "exp": { "descricao": "Potenciação: base elevada ao expoente.", "sintaxe": "exp(base, expoente)", "exemplo": "cubo <- exp(x, 3)" },
+  "log": { "descricao": "Logaritmo na base 10.", "sintaxe": "log(x)", "exemplo": "ordem <- log(1000)" },
+  "logn": { "descricao": "Logaritmo natural (base e).", "sintaxe": "logn(x)", "exemplo": "y <- logn(x)" },
+  "sen": { "descricao": "Seno de um ângulo em radianos.", "sintaxe": "sen(x)", "exemplo": "y <- sen(pi / 2)" },
+  "cos": { "descricao": "Cosseno de um ângulo em radianos.", "sintaxe": "cos(x)", "exemplo": "y <- cos(0)" },
+  "tan": { "descricao": "Tangente de um ângulo em radianos.", "sintaxe": "tan(x)", "exemplo": "y <- tan(pi / 4)" },
+  "int": { "descricao": "Parte inteira de um número real (descarta as casas decimais).", "sintaxe": "int(x)", "exemplo": "inteiro <- int(7.9)  // 7" },
+  "arredonda": { "descricao": "Arredonda para o inteiro mais próximo.", "sintaxe": "arredonda(x)", "exemplo": "n <- arredonda(7.5)  // 8" },
+  "aleatorio": { "descricao": "Gera valores aleatórios (no VisuAlg também é um comando que liga a geração automática nos `leia`).", "sintaxe": "aleatorio [inicio, fim]", "exemplo": "aleatorio 1, 100\nleia(x)\naleatorio off" },
+  "pi": { "descricao": "Constante π ≈ 3.14159.", "sintaxe": "pi", "exemplo": "area <- pi * quad(raio)" },
+  "compr": { "descricao": "Quantidade de caracteres de um texto.", "sintaxe": "compr(texto)", "exemplo": "tamanho <- compr(nome)" },
+  "copia": { "descricao": "Copia parte de um texto: a partir da posição, n caracteres.", "sintaxe": "copia(texto, posição, n)", "exemplo": "inicial <- copia(nome, 1, 1)" },
+  "maiusc": { "descricao": "Converte o texto para MAIÚSCULAS.", "sintaxe": "maiusc(texto)", "exemplo": "escreval(maiusc(nome))" },
+  "minusc": { "descricao": "Converte o texto para minúsculas.", "sintaxe": "minusc(texto)", "exemplo": "resp <- minusc(resp)" },
+  "pos": { "descricao": "Posição em que um texto aparece dentro de outro (0 se não aparece).", "sintaxe": "pos(procurado, texto)", "exemplo": "p <- pos(\"@\", email)" },
+  "asc": { "descricao": "Código ASCII de um caractere.", "sintaxe": "asc(c)", "exemplo": "codigo <- asc(\"A\")  // 65" },
+  "carac": { "descricao": "Caractere correspondente a um código ASCII.", "sintaxe": "carac(codigo)", "exemplo": "letra <- carac(65)  // \"A\"" },
+  "numpcarac": { "descricao": "Converte número em texto.", "sintaxe": "numpcarac(n)", "exemplo": "texto <- numpcarac(42)" },
+  "caracpnum": { "descricao": "Converte texto em número.", "sintaxe": "caracpnum(texto)", "exemplo": "n <- caracpnum(\"42\")" },
+  "escrever": { "ver": "escreva" },
+  "imprima": { "ver": "escreva" },
+  "imprimir": { "ver": "escreva" },
+  "ler": { "ver": "leia" },
+  "potencia": { "descricao": "Potenciação (Portugol): base elevada ao expoente.", "sintaxe": "potencia(base, expoente)", "exemplo": "y <- potencia(2, 10)" },
+  "tamanho": { "descricao": "Tamanho de um texto ou vetor (Portugol).", "sintaxe": "tamanho(x)", "exemplo": "n <- tamanho(nome)" }
+}

@@ -1,0 +1,255 @@
+{
+  "name": "fimse-pseudocodigo",
+  "displayName": "FimSe: Pseudocódigo em Português Brasileiro",
+  "description": "Pseudocódigo em português no VS Code: realce, estruturas prontas, avisos didáticos e formatação. Compatível com a sintaxe do VisuAlg, em minúsculas ou MAIÚSCULAS.",
+  "version": "1.0.0",
+  "publisher": "maumneto",
+  "author": {
+    "name": "Maurício Moreira Neto",
+    "email": "maumneto@gmail.com"
+  },
+  "license": "MIT",
+  "icon": "icons/icone.png",
+  "galleryBanner": {
+    "color": "#1E3A5F",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Formatters",
+    "Education"
+  ],
+  "keywords": [
+    "pseudocódigo",
+    "pseudocodigo",
+    "portugol",
+    "visualg",
+    "algoritmos",
+    "lógica de programação",
+    "fimse",
+    "português",
+    "portuguese",
+    "brazilian",
+    "brazil",
+    "brazilian portuguese",
+    "brazilian portuguese language"
+  ],
+  "main": "./dist/extension.js",
+  "browser": "./dist/web/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "pseudocodigo",
+        "aliases": [
+          "Pseudocódigo",
+          "pseudocodigo",
+          "Portugol",
+          "VisuAlg"
+        ],
+        "extensions": [
+          ".alg",
+          ".pseudo",
+          ".por",
+          ".psc"
+        ],
+        "firstLine": "^\\s*[Aa][Ll][Gg][Oo][Rr][Ii][Tt][Mm][Oo]\\b",
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/arquivo-claro.svg",
+          "dark": "./icons/arquivo-escuro.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pseudocodigo",
+        "scopeName": "source.pseudocodigo",
+        "path": "./syntaxes/pseudocodigo.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "pseudocodigo",
+        "path": "./snippets/pseudocodigo.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "pseudocodigo.novoAlgoritmo",
+        "title": "%cmd.novoAlgoritmo%",
+        "category": "%cmd.categoria%",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "pseudocodigo.inserirEstrutura",
+        "title": "%cmd.inserirEstrutura%",
+        "category": "%cmd.categoria%"
+      },
+      {
+        "command": "pseudocodigo.envolverCom",
+        "title": "%cmd.envolverCom%",
+        "category": "%cmd.categoria%"
+      },
+      {
+        "command": "pseudocodigo.formatar",
+        "title": "%cmd.formatar%",
+        "category": "%cmd.categoria%"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "pseudocodigo.submenu",
+        "label": "%submenu.label%"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "pseudocodigo.submenu",
+          "when": "editorLangId == pseudocodigo",
+          "group": "1_modification@9"
+        }
+      ],
+      "pseudocodigo.submenu": [
+        {
+          "command": "pseudocodigo.inserirEstrutura",
+          "group": "1@1"
+        },
+        {
+          "command": "pseudocodigo.envolverCom",
+          "group": "1@2"
+        },
+        {
+          "command": "pseudocodigo.formatar",
+          "group": "2@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "pseudocodigo.inserirEstrutura",
+          "when": "editorLangId == pseudocodigo"
+        },
+        {
+          "command": "pseudocodigo.envolverCom",
+          "when": "editorLangId == pseudocodigo"
+        },
+        {
+          "command": "pseudocodigo.formatar",
+          "when": "editorLangId == pseudocodigo"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "pseudocodigo.inserirEstrutura",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p",
+        "when": "editorTextFocus && editorLangId == pseudocodigo"
+      }
+    ],
+    "configuration": {
+      "title": "Pseudocódigo",
+      "properties": {
+        "pseudocodigo.dialeto": {
+          "type": "string",
+          "enum": [
+            "visualg",
+            "portugol",
+            "livre"
+          ],
+          "enumDescriptions": [
+            "%cfg.dialeto.visualg%",
+            "%cfg.dialeto.portugol%",
+            "%cfg.dialeto.livre%"
+          ],
+          "default": "visualg",
+          "markdownDescription": "%cfg.dialeto%"
+        },
+        "pseudocodigo.estilo.acentos": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.acentos%"
+        },
+        "pseudocodigo.estilo.caixaPalavrasChave": {
+          "type": "string",
+          "enum": [
+            "minusculas",
+            "maiusculas",
+            "preservar"
+          ],
+          "enumDescriptions": [
+            "%cfg.caixa.minusculas%",
+            "%cfg.caixa.maiusculas%",
+            "%cfg.caixa.preservar%"
+          ],
+          "default": "minusculas",
+          "markdownDescription": "%cfg.caixa%"
+        },
+        "pseudocodigo.estilo.atribuicao": {
+          "type": "string",
+          "enum": [
+            "<-",
+            "←",
+            ":="
+          ],
+          "default": "<-",
+          "markdownDescription": "%cfg.atribuicao%"
+        },
+        "pseudocodigo.diagnosticos.habilitado": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.diagnosticos%"
+        },
+        "pseudocodigo.diagnosticos.variaveisNaoDeclaradas": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.naoDeclaradas%"
+        },
+        "pseudocodigo.decimal": {
+          "type": "string",
+          "enum": [
+            "ponto",
+            "virgula"
+          ],
+          "default": "ponto",
+          "markdownDescription": "%cfg.decimal%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "gerar": "esbuild scripts/gerar-artefatos.ts --bundle --platform=node --format=cjs --outfile=out/gerar-artefatos.js --log-level=warning && node out/gerar-artefatos.js",
+    "compile": "npm run gerar && node esbuild.mjs",
+    "compile:prod": "npm run gerar && node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src",
+    "test:unit": "tsc -p tsconfig.test.json && mocha --require out-test/test/unit/vscode-falso.js \"out-test/test/unit/**/*.test.js\"",
+    "test:grammar": "vscode-tmgrammar-test \"test/grammar/*.alg\"",
+    "test:coverage": "tsc -p tsconfig.test.json && c8 --include \"out-test/src/**\" --reporter=text-summary --reporter=text mocha \"out-test/test/unit/**/*.test.js\"",
+    "test": "npm run gerar && npm run test:unit && npm run test:grammar",
+    "test:integration": "npm run compile && tsc -p tsconfig.test.json && vscode-test",
+    "vscode:prepublish": "npm run compile:prod",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^20.11.0",
+    "@types/vscode": "~1.85.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.0",
+    "@vscode/vsce": "^3.0.0",
+    "c8": "^9.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.10.0",
+    "mocha": "^12.0.3",
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.5.0",
+    "vscode-tmgrammar-test": "^0.1.3"
+  }
+}

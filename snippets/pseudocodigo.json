@@ -1,0 +1,214 @@
+{
+  "Algoritmo completo": {
+    "prefix": [
+      "algoritmo",
+      "alg"
+    ],
+    "body": [
+      "algoritmo \"${1:NomeDoAlgoritmo}\"",
+      "// ${2:Descrição do algoritmo}",
+      "var",
+      "\t${3:nome}: ${4|inteiro,real,caractere,logico|}",
+      "inicio",
+      "\t$0",
+      "fimalgoritmo"
+    ],
+    "description": "Esqueleto com algoritmo, var, inicio e fimalgoritmo"
+  },
+  "Declaração de variável": {
+    "prefix": [
+      "var",
+      "declarar"
+    ],
+    "body": [
+      "${1:nome}: ${2|inteiro,real,caractere,logico|}"
+    ],
+    "description": "nome: tipo"
+  },
+  "Se-Então": {
+    "prefix": [
+      "se"
+    ],
+    "body": [
+      "se ${1:condicao} entao",
+      "\t$0",
+      "fimse"
+    ],
+    "description": "Estrutura condicional simples"
+  },
+  "Se-Então-Senão": {
+    "prefix": [
+      "sesenao",
+      "senao"
+    ],
+    "body": [
+      "se ${1:condicao} entao",
+      "\t${2}",
+      "senao",
+      "\t$0",
+      "fimse"
+    ],
+    "description": "Estrutura condicional composta"
+  },
+  "Escolha-Caso": {
+    "prefix": [
+      "escolha",
+      "caso"
+    ],
+    "body": [
+      "escolha ${1:variavel}",
+      "\tcaso ${2:1}",
+      "\t\t${3}",
+      "\tcaso ${4:2}",
+      "\t\t${5}",
+      "\toutrocaso",
+      "\t\t$0",
+      "fimescolha"
+    ],
+    "description": "Seleção múltipla com outrocaso"
+  },
+  "Enquanto-Faça": {
+    "prefix": [
+      "enquanto"
+    ],
+    "body": [
+      "enquanto ${1:condicao} faca",
+      "\t$0",
+      "fimenquanto"
+    ],
+    "description": "Repetição com teste no início"
+  },
+  "Para-Faça": {
+    "prefix": [
+      "para"
+    ],
+    "body": [
+      "para ${1:i} de ${2:1} ate ${3:n} faca",
+      "\t$0",
+      "fimpara"
+    ],
+    "description": "Repetição com contador"
+  },
+  "Para-Faça com passo": {
+    "prefix": [
+      "parapasso"
+    ],
+    "body": [
+      "para ${1:i} de ${2:1} ate ${3:n} passo ${4:2} faca",
+      "\t$0",
+      "fimpara"
+    ],
+    "description": "Repetição com contador e incremento definido"
+  },
+  "Repita-Até": {
+    "prefix": [
+      "repita"
+    ],
+    "body": [
+      "repita",
+      "\t$0",
+      "ate ${1:condicao}"
+    ],
+    "description": "Repetição com teste no fim"
+  },
+  "Função": {
+    "prefix": [
+      "funcao"
+    ],
+    "body": [
+      "funcao ${1:nome}(${2:parametro}: ${3|inteiro,real,caractere,logico|}): ${4|inteiro,real,caractere,logico|}",
+      "var",
+      "\t${5:resultado}: ${4}",
+      "inicio",
+      "\t$0",
+      "\tretorne ${5}",
+      "fimfuncao"
+    ],
+    "description": "Função com parâmetros, tipo de retorno e retorne"
+  },
+  "Procedimento": {
+    "prefix": [
+      "procedimento",
+      "proc"
+    ],
+    "body": [
+      "procedimento ${1:nome}(${2:parametro}: ${3|inteiro,real,caractere,logico|})",
+      "inicio",
+      "\t$0",
+      "fimprocedimento"
+    ],
+    "description": "Procedimento com parâmetros"
+  },
+  "Declaração de vetor": {
+    "prefix": [
+      "vetor"
+    ],
+    "body": [
+      "${1:nome}: vetor[1..${2:10}] de ${3|inteiro,real,caractere,logico|}"
+    ],
+    "description": "nome: vetor[1..10] de tipo"
+  },
+  "Declaração de matriz": {
+    "prefix": [
+      "matriz"
+    ],
+    "body": [
+      "${1:nome}: vetor[1..${2:3}, 1..${3:3}] de ${4|inteiro,real,caractere,logico|}"
+    ],
+    "description": "nome: vetor[1..L, 1..C] de tipo"
+  },
+  "Leia": {
+    "prefix": [
+      "leia"
+    ],
+    "body": [
+      "leia(${1:variavel})"
+    ],
+    "description": "Entrada de dados"
+  },
+  "Escreva": {
+    "prefix": [
+      "escreva"
+    ],
+    "body": [
+      "escreva(\"${1:texto}\")"
+    ],
+    "description": "Saída de dados sem quebra de linha"
+  },
+  "Escreval": {
+    "prefix": [
+      "escreval"
+    ],
+    "body": [
+      "escreval(\"${1:texto}\")"
+    ],
+    "description": "Saída de dados com quebra de linha"
+  },
+  "Ler todos os elementos de um vetor": {
+    "prefix": [
+      "lervetor"
+    ],
+    "body": [
+      "para ${1:i} de 1 ate ${2:n} faca",
+      "\tescreva(\"${3:Valor} \", ${1}, \": \")",
+      "\tleia(${4:vetor}[${1}])",
+      "fimpara",
+      "$0"
+    ],
+    "description": "Laço para que preenche um vetor com leia"
+  },
+  "Somar os elementos de um vetor": {
+    "prefix": [
+      "somavetor",
+      "acumulador"
+    ],
+    "body": [
+      "${1:soma} <- 0",
+      "para ${2:i} de 1 ate ${3:n} faca",
+      "\t${1} <- ${1} + ${4:vetor}[${2}]",
+      "fimpara",
+      "$0"
+    ],
+    "description": "Padrão acumulador sobre um vetor"
+  }
+}

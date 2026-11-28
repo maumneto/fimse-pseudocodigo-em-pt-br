@@ -1,0 +1,211 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Pseudocódigo",
+  "scopeName": "source.pseudocodigo",
+  "patterns": [
+    {
+      "include": "#comentarios"
+    },
+    {
+      "include": "#textos"
+    },
+    {
+      "include": "#cabecalho-algoritmo"
+    },
+    {
+      "include": "#declaracao-rotina"
+    },
+    {
+      "include": "#palavras"
+    },
+    {
+      "include": "#numeros"
+    },
+    {
+      "include": "#operadores"
+    },
+    {
+      "include": "#chamadas"
+    },
+    {
+      "include": "#identificadores"
+    }
+  ],
+  "repository": {
+    "comentarios": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.pseudocodigo",
+          "match": "(//).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.pseudocodigo"
+            }
+          }
+        },
+        {
+          "name": "comment.block.pseudocodigo",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.begin.pseudocodigo"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.end.pseudocodigo"
+            }
+          }
+        },
+        {
+          "name": "comment.block.pseudocodigo",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.begin.pseudocodigo"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.end.pseudocodigo"
+            }
+          }
+        }
+      ]
+    },
+    "textos": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.pseudocodigo",
+          "begin": "[\"“”]",
+          "end": "([\"“”])|$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.pseudocodigo"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.pseudocodigo"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.single.pseudocodigo",
+          "begin": "'",
+          "end": "(')|$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.pseudocodigo"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.pseudocodigo"
+            }
+          }
+        }
+      ]
+    },
+    "cabecalho-algoritmo": {
+      "match": "(?i)(?<![\\p{L}\\p{N}_])(algoritmo)\\s+(([\"“”])[^\"“”]*([\"“”])?)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.structure.pseudocodigo"
+        },
+        "2": {
+          "name": "string.quoted.double.pseudocodigo entity.name.type.program.pseudocodigo"
+        }
+      }
+    },
+    "declaracao-rotina": {
+      "match": "(?i)(?<![\\p{L}\\p{N}_])(procedimento|fun[cç][aã]o)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.function.pseudocodigo"
+        },
+        "2": {
+          "name": "entity.name.function.pseudocodigo"
+        }
+      }
+    },
+    "palavras": {
+      "patterns": [
+        {
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:fimprocedimento|procedimento|fimfun[cç][aã]o|fun[cç][aã]o)(?![\\p{L}\\p{N}_])",
+          "name": "storage.type.function.pseudocodigo"
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:fimalgoritmo|fimregistro|algoritmo|registro|in[ií]cio|const|tipo|var)(?![\\p{L}\\p{N}_])",
+          "name": "keyword.other.structure.pseudocodigo"
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:fimenquanto|fimescolha|interrompa|outrocaso|enquanto|escolha|fimpara|retorne|repita|ent[aã]o|sen[aã]o|fimse|passo|caso|fa[cç]a|para|at[eé]|se|de)(?![\\p{L}\\p{N}_])",
+          "name": "keyword.control.pseudocodigo"
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:caractere|inteiro|cadeia|l[oó]gico|matriz|vetor|real)(?![\\p{L}\\p{N}_])",
+          "name": "storage.type.pseudocodigo"
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:n[aã]o|xou|ou|e)(?![\\p{L}\\p{N}_])",
+          "name": "keyword.operator.logical.pseudocodigo"
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:mod|div)(?![\\p{L}\\p{N}_])",
+          "name": "keyword.operator.arithmetic.pseudocodigo"
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:verdadeiro|falso)(?![\\p{L}\\p{N}_])",
+          "name": "constant.language.boolean.pseudocodigo"
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:limpatela|arredonda|aleatorio|numpcarac|caracpnum|escreval|escrever|imprimir|potencia|escreva|imprima|tamanho|maiusc|minusc|raizq|compr|copia|carac|leia|quad|logn|abs|exp|log|sen|cos|tan|int|pos|asc|ler|pi)(?![\\p{L}\\p{N}_])",
+          "name": "support.function.builtin.pseudocodigo"
+        }
+      ]
+    },
+    "numeros": {
+      "name": "constant.numeric.pseudocodigo",
+      "match": "(?<![\\p{L}\\p{N}_])\\d+(?:\\.\\d+)?(?![\\p{L}\\p{N}_])"
+    },
+    "operadores": {
+      "patterns": [
+        {
+          "name": "keyword.operator.assignment.pseudocodigo",
+          "match": "<-|←|:="
+        },
+        {
+          "name": "keyword.operator.comparison.pseudocodigo",
+          "match": "<>|!=|<=|>=|=|<|>"
+        },
+        {
+          "name": "keyword.operator.range.pseudocodigo",
+          "match": "\\.\\."
+        },
+        {
+          "name": "keyword.operator.arithmetic.pseudocodigo",
+          "match": "[-+*/\\\\^%]"
+        },
+        {
+          "name": "punctuation.separator.pseudocodigo",
+          "match": "[,;:]"
+        }
+      ]
+    },
+    "chamadas": {
+      "match": "([\\p{L}_][\\p{L}\\p{N}_]*)(?=\\s*\\()",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.call.pseudocodigo"
+        }
+      }
+    },
+    "identificadores": {
+      "name": "variable.other.pseudocodigo",
+      "match": "[\\p{L}_][\\p{L}\\p{N}_]*"
+    }
+  }
+}

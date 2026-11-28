@@ -1,0 +1,22 @@
+{
+  "ext.description": "Realce, estruturas prontas, diagnósticos didáticos e formatação para pseudocódigo em português (estilo VisuAlg/Portugol).",
+  "cmd.categoria": "Pseudocódigo",
+  "cmd.novoAlgoritmo": "Novo algoritmo",
+  "cmd.inserirEstrutura": "Inserir estrutura…",
+  "cmd.envolverCom": "Envolver seleção com…",
+  "cmd.formatar": "Formatar documento",
+  "submenu.label": "Pseudocódigo",
+  "cfg.dialeto": "Conjunto de palavras-chave e funções nativas reconhecidas.",
+  "cfg.dialeto.visualg": "VisuAlg: funções nativas do VisuAlg e todos os diagnósticos.",
+  "cfg.dialeto.portugol": "Portugol de livros-texto: aceita também `escrever`, `ler`, `imprima`, `imprimir`, `potencia` e `tamanho`.",
+  "cfg.dialeto.livre": "Livre: não exige declaração de variáveis (desliga PSC005, PSC006 e PSC007) e aceita chamadas a funções não declaradas.",
+  "cfg.acentos": "Snippets, autocompletar e formatação escrevem as palavras-chave com acentos (`então`, `início`, `faça`).",
+  "cfg.caixa": "Caixa das palavras-chave em snippets, autocompletar e formatação.",
+  "cfg.caixa.minusculas": "se ... entao ... fimse",
+  "cfg.caixa.maiusculas": "SE ... ENTAO ... FIMSE",
+  "cfg.caixa.preservar": "Mantém a caixa usada no código (o autocompletar segue o que você digitou).",
+  "cfg.atribuicao": "Operador de atribuição usado em snippets e pelo formatador.",
+  "cfg.diagnosticos": "Mostra avisos e erros estruturais (blocos não fechados, variáveis não declaradas etc.).",
+  "cfg.naoDeclaradas": "Avisa quando uma variável é usada sem ter sido declarada em `var` (PSC005).",
+  "cfg.decimal": "Separador decimal aceito em números. Com `virgula`, `3,14` é um número (atenção: `f(1,2)` também vira um número só)."
+}
