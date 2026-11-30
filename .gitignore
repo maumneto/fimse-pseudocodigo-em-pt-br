@@ -5,3 +5,4 @@ out-test/
 coverage/
 .vscode-test/
 *.vsix
+.DS_Store

@@ -46,6 +46,12 @@ const casos = [
   ['   fimescolha', [['fimescolha', S('keyword.control')]]],
   ['   se x <> 1 entao fimse', [['<>', S('keyword.operator.comparison')], ['fimse', S('keyword.control')]]],
   ['   escreval(compr(nome), raizq(16), x div 2)', [['compr', S('support.function.builtin')], ['raizq', S('support.function.builtin')], ['div', S('keyword.operator.arithmetic')]]],
+  ['   pausa', [['pausa', S('keyword.control')]]],
+  ['   pausa <- 1', [['pausa', S('variable.other') + ' - ' + S('keyword.control')]]],
+  ['   timer on', [['timer', S('keyword.control')], ['on', S('constant.language')]]],
+  ['   aleatorio off', [['aleatorio', S('support.function.builtin')], ['off', S('constant.language')]]],
+  ['   on <- off + 1', [['on', S('variable.other')], ['off', S('variable.other')]]],
+  ['   x <- randi(6) + rand', [['randi', S('support.function.builtin')], ['rand', S('support.function.builtin')]]],
   ['fimalgoritmo', [['fimalgoritmo', S('keyword.other.structure')]]],
 ];
 

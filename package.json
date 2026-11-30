@@ -2,7 +2,7 @@
   "name": "fimse-pseudocodigo",
   "displayName": "FimSe: Pseudocódigo em Português Brasileiro",
   "description": "Pseudocódigo em português no VS Code: realce, estruturas prontas, avisos didáticos e formatação. Compatível com a sintaxe do VisuAlg, em minúsculas ou MAIÚSCULAS.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "maumneto",
   "author": {
     "name": "Maurício Moreira Neto",
@@ -99,6 +99,18 @@
         "command": "pseudocodigo.formatar",
         "title": "%cmd.formatar%",
         "category": "%cmd.categoria%"
+      },
+      {
+        "command": "pseudocodigo.executar",
+        "title": "%cmd.executar%",
+        "category": "FimSe",
+        "icon": "$(play)"
+      },
+      {
+        "command": "pseudocodigo.parar",
+        "title": "%cmd.parar%",
+        "category": "FimSe",
+        "icon": "$(debug-stop)"
       }
     ],
     "submenus": [
@@ -116,6 +128,16 @@
         }
       ],
       "pseudocodigo.submenu": [
+        {
+          "command": "pseudocodigo.executar",
+          "group": "0@1",
+          "when": "!pseudocodigo.executando"
+        },
+        {
+          "command": "pseudocodigo.parar",
+          "group": "0@1",
+          "when": "pseudocodigo.executando"
+        },
         {
           "command": "pseudocodigo.inserirEstrutura",
           "group": "1@1"
@@ -141,6 +163,26 @@
         {
           "command": "pseudocodigo.formatar",
           "when": "editorLangId == pseudocodigo"
+        },
+        {
+          "command": "pseudocodigo.executar",
+          "when": "editorLangId == pseudocodigo"
+        },
+        {
+          "command": "pseudocodigo.parar",
+          "when": "pseudocodigo.executando"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "pseudocodigo.executar",
+          "when": "editorLangId == pseudocodigo && !pseudocodigo.executando",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pseudocodigo.parar",
+          "when": "editorLangId == pseudocodigo && pseudocodigo.executando",
+          "group": "navigation@1"
         }
       ]
     },
@@ -150,6 +192,12 @@
         "key": "ctrl+alt+p",
         "mac": "cmd+alt+p",
         "when": "editorTextFocus && editorLangId == pseudocodigo"
+      },
+      {
+        "command": "pseudocodigo.executar",
+        "key": "ctrl+f9",
+        "mac": "cmd+f9",
+        "when": "editorTextFocus && editorLangId == pseudocodigo && !pseudocodigo.executando"
       }
     ],
     "configuration": {
@@ -218,6 +266,41 @@
           ],
           "default": "ponto",
           "markdownDescription": "%cfg.decimal%"
+        },
+        "pseudocodigo.execucao.limparTerminal": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.exec.limparTerminal%"
+        },
+        "pseudocodigo.execucao.entradaInvalida": {
+          "type": "string",
+          "enum": [
+            "perguntarNovamente",
+            "erro"
+          ],
+          "enumDescriptions": [
+            "%cfg.exec.entrada.perguntar%",
+            "%cfg.exec.entrada.erro%"
+          ],
+          "default": "perguntarNovamente",
+          "markdownDescription": "%cfg.exec.entradaInvalida%"
+        },
+        "pseudocodigo.execucao.limitePassos": {
+          "type": "number",
+          "default": 10000000,
+          "minimum": 0,
+          "markdownDescription": "%cfg.exec.limitePassos%"
+        },
+        "pseudocodigo.execucao.limiteRecursao": {
+          "type": "number",
+          "default": 1000,
+          "minimum": 1,
+          "markdownDescription": "%cfg.exec.limiteRecursao%"
+        },
+        "pseudocodigo.execucao.salvarAntes": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.exec.salvarAntes%"
         }
       }
     }
@@ -247,7 +330,7 @@
     "c8": "^9.1.0",
     "esbuild": "^0.28.2",
     "eslint": "^9.10.0",
-    "mocha": "^12.0.3",
+    "mocha": "^11.4.0",
     "typescript": "^5.5.0",
     "typescript-eslint": "^8.5.0",
     "vscode-tmgrammar-test": "^0.1.3"

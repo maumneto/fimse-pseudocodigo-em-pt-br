@@ -82,8 +82,63 @@ class WorkspaceEdit {
 
 const enumeracao = (nomes: string[]) => Object.fromEntries(nomes.map((n, i) => [n, i]));
 
+class EventEmitter<T> {
+  private ouvintes: ((v: T) => void)[] = [];
+  event = (f: (v: T) => void) => {
+    this.ouvintes.push(f);
+    return { dispose: () => (this.ouvintes = this.ouvintes.filter((x) => x !== f)) };
+  };
+  fire(v: T) {
+    for (const f of this.ouvintes) f(v);
+  }
+  dispose() {
+    this.ouvintes = [];
+  }
+}
+
+class Uri {
+  constructor(readonly caminho: string) {}
+  toString() {
+    return this.caminho;
+  }
+}
+
+/** Registro do que a extensão pediu à "interface" (para os testes conferirem). */
+export const registro = {
+  terminais: [] as { name: string; pty: any; exitStatus?: unknown; show(): void; dispose(): void }[],
+  mensagensErro: [] as string[],
+  mensagensAviso: [] as string[],
+  comandos: [] as unknown[][],
+  diagnosticos: new Map<string, unknown[]>(),
+  decoracoes: [] as unknown[],
+};
+
+const nada = () => ({ dispose() {} });
+
 const api = {
   Position,
+  EventEmitter,
+  Uri,
+  ThemeColor: class {
+    constructor(public id: string) {}
+  },
+  ThemeIcon: class {
+    constructor(public id: string) {}
+  },
+  OverviewRulerLane: { Left: 1, Center: 2, Right: 4, Full: 7 },
+  commands: {
+    executeCommand: async (...args: unknown[]) => {
+      registro.comandos.push(args);
+    },
+  },
+  languages: {
+    createDiagnosticCollection: () => ({
+      set: (uri: { toString(): string }, d: unknown[]) => registro.diagnosticos.set(uri.toString(), d),
+      delete: (uri: { toString(): string }) => registro.diagnosticos.delete(uri.toString()),
+      clear: () => registro.diagnosticos.clear(),
+      dispose() {},
+    }),
+  },
   Range,
   SnippetString,
   MarkdownString,
@@ -141,6 +196,8 @@ const api = {
   },
   EndOfLine: { LF: 1, CRLF: 2 },
   workspace: {
+    textDocuments: [] as unknown[],
+    onDidChangeTextDocument: nada,
     getConfiguration: (secao: string) => ({
       get: <T>(chave: string, padrao: T): T => {
         const k = `${secao}.${chave}`;
@@ -148,7 +205,26 @@ const api = {
       },
     }),
   },
-  window: { visibleTextEditors: [] as unknown[] },
+  window: {
+    visibleTextEditors: [] as unknown[],
+    activeTextEditor: undefined as unknown,
+    onDidChangeVisibleTextEditors: nada,
+    registerTerminalLinkProvider: nada,
+    createTextEditorDecorationType: () => ({ dispose() {} }),
+    createTerminal: (op: { name: string; pty: any }) => {
+      const t = { name: op.name, pty: op.pty, exitStatus: undefined, show() {}, dispose() {} };
+      registro.terminais.push(t);
+      return t;
+    },
+    showErrorMessage: async (m: string) => {
+      registro.mensagensErro.push(m);
+      return undefined;
+    },
+    showWarningMessage: async (m: string) => {
+      registro.mensagensAviso.push(m);
+      return undefined;
+    },
+  },
 };
 
 // Intercepta require('vscode')
@@ -170,7 +246,11 @@ export function documento(texto: string): any {
     eol: texto.includes('\r\n') ? 2 : 1,
     lineCount: linhas.length,
     getText: () => texto,
+    isDirty: false,
+    isUntitled: true,
+    save: async () => true,
     lineAt: (n: number) => ({
+      firstNonWhitespaceCharacterIndex: /^\s*/.exec(linhas[n])![0].length,
       text: linhas[n],
       range: new Range(n, 0, n, linhas[n].length),
       isEmptyOrWhitespace: linhas[n].trim() === '',

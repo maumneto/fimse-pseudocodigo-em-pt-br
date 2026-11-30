@@ -90,6 +90,8 @@ export const NATIVAS_VISUALG = [
   'arredonda',
   'aleatorio',
   'pi',
+  'rand',
+  'randi',
   // Texto
   'compr',
   'copia',

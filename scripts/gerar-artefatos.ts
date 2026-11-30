@@ -58,6 +58,7 @@ const gramatica = {
   patterns: [
     { include: '#comentarios' },
     { include: '#textos' },
+    { include: '#comandos-contexto' },
     { include: '#cabecalho-algoritmo' },
     { include: '#declaracao-rotina' },
     { include: '#palavras' },
@@ -105,6 +106,29 @@ const gramatica = {
           end: "(')|$",
           beginCaptures: { 0: { name: 'punctuation.definition.string.begin.pseudocodigo' } },
           endCaptures: { 1: { name: 'punctuation.definition.string.end.pseudocodigo' } },
+        },
+      ],
+    },
+    // RF26: palavras de contexto — só nestas posições; em outros lugares são identificadores.
+    'comandos-contexto': {
+      patterns: [
+        {
+          match: '(?i)^\\s*(pausa)\\s*(?=$|//|\\{)',
+          captures: { 1: { name: 'keyword.control.pseudocodigo' } },
+        },
+        {
+          match: `(?i)${ANTES}(aleatorio)\\s+(on|off)${DEPOIS}`,
+          captures: {
+            1: { name: 'support.function.builtin.pseudocodigo' },
+            2: { name: 'constant.language.pseudocodigo' },
+          },
+        },
+        {
+          match: `(?i)^\\s*(timer)\\s+(?:(on|off)${DEPOIS}|(?=\\d))`,
+          captures: {
+            1: { name: 'keyword.control.pseudocodigo' },
+            2: { name: 'constant.language.pseudocodigo' },
+          },
         },
       ],
     },

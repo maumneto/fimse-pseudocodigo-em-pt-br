@@ -1,6 +1,6 @@
 /** RF08 — Diagnósticos estruturais com debounce de 300 ms. */
 import * as vscode from 'vscode';
-import { ID_LINGUAGEM, analiseDe, esquecerDocumento, lerConfiguracao } from '../config';
+import { ID_LINGUAGEM, analiseDe, compilacaoDe, esquecerDocumento, lerConfiguracao } from '../config';
 import { Problema } from '../language/parser';
 import { intervalo } from './util';
 
@@ -18,6 +18,17 @@ export function paraDiagnostico(p: Problema): vscode.Diagnostic {
   d.source = FONTE;
   if (p.codigo === 'PSC006') d.tags = [vscode.DiagnosticTag.Unnecessary];
   return d;
+}
+
+/**
+ * Problemas estruturais (PSC001–PSC010) e, quando a estrutura está correta,
+ * os do analisador completo (PSC011–PSC017). Com erro de estrutura, o
+ * analisador completo não roda, para não gerar erros em cascata.
+ */
+export function problemasDoDocumento(doc: vscode.TextDocument): Problema[] {
+  const estruturais = analiseDe(doc).problemas;
+  if (estruturais.some((p) => p.severidade === 'erro')) return estruturais;
+  return [...estruturais, ...compilacaoDe(doc).problemas];
 }
 
 export class GerenciadorDiagnosticos implements vscode.Disposable {
@@ -64,7 +75,7 @@ export class GerenciadorDiagnosticos implements vscode.Disposable {
       this.colecao.delete(doc.uri);
       return;
     }
-    this.colecao.set(doc.uri, analiseDe(doc).problemas.map(paraDiagnostico));
+    this.colecao.set(doc.uri, problemasDoDocumento(doc).map(paraDiagnostico));
   }
 
   dispose(): void {

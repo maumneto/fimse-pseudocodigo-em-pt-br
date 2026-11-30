@@ -112,7 +112,7 @@ describe('exemplos', () => {
     const fs = require('fs') as typeof import('fs');
     const path = require('path') as typeof import('path');
     const pasta = path.resolve(__dirname, '../../../exemplos');
-    const arquivos = fs.readdirSync(pasta);
+    const arquivos = fs.readdirSync(pasta).filter((f) => f.endsWith('.alg'));
     assert.strictEqual(arquivos.length, 10);
     for (const f of arquivos) {
       const a = analisar(lerArquivo(`exemplos/${f}`));

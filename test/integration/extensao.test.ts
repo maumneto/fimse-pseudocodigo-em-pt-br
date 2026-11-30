@@ -37,7 +37,7 @@ describe('extensão no VS Code', () => {
 
   it('registra os comandos', async () => {
     const todos = await vscode.commands.getCommands(true);
-    for (const c of ['novoAlgoritmo', 'inserirEstrutura', 'envolverCom', 'formatar']) {
+    for (const c of ['novoAlgoritmo', 'inserirEstrutura', 'envolverCom', 'formatar', 'executar', 'parar']) {
       assert.ok(todos.includes(`pseudocodigo.${c}`), c);
     }
   });
