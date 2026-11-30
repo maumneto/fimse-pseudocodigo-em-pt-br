@@ -18,5 +18,14 @@
   "cfg.atribuicao": "Operador de atribuição usado em snippets e pelo formatador.",
   "cfg.diagnosticos": "Mostra avisos e erros estruturais (blocos não fechados, variáveis não declaradas etc.).",
   "cfg.naoDeclaradas": "Avisa quando uma variável é usada sem ter sido declarada em `var` (PSC005).",
-  "cfg.decimal": "Separador decimal aceito em números. Com `virgula`, `3,14` é um número (atenção: `f(1,2)` também vira um número só)."
+  "cfg.decimal": "Separador decimal aceito em números. Com `virgula`, `3,14` é um número (atenção: `f(1,2)` também vira um número só).",
+  "cmd.executar": "Executar algoritmo",
+  "cmd.parar": "Parar execução",
+  "cfg.exec.limparTerminal": "Limpa o terminal de execução a cada nova execução.",
+  "cfg.exec.entradaInvalida": "O que fazer quando o valor digitado no `leia` não serve para o tipo da variável (ex.: `abc` numa variável inteira).",
+  "cfg.exec.entrada.perguntar": "Mostra uma mensagem e pede o valor de novo.",
+  "cfg.exec.entrada.erro": "Encerra a execução com erro (EXE10).",
+  "cfg.exec.limitePassos": "Máximo de comandos executados antes de encerrar com o aviso de possível laço infinito (EXE08). Use `0` para não limitar.",
+  "cfg.exec.limiteRecursao": "Máximo de chamadas de função/procedimento uma dentro da outra (EXE07).",
+  "cfg.exec.salvarAntes": "Salva o arquivo antes de executar."
 }

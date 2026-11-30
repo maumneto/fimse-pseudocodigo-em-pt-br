@@ -77,7 +77,14 @@ export type CodigoProblema =
   | 'PSC007'
   | 'PSC008'
   | 'PSC009'
-  | 'PSC010';
+  | 'PSC010'
+  | 'PSC011'
+  | 'PSC012'
+  | 'PSC013'
+  | 'PSC014'
+  | 'PSC015'
+  | 'PSC016'
+  | 'PSC017';
 
 export type Severidade = 'erro' | 'aviso' | 'info';
 
@@ -141,6 +148,24 @@ function larguraRecuo(linha: string): number {
   let w = 0;
   for (const ch of recuoDe(linha)) w += ch === '\t' ? 4 : 1;
   return w;
+}
+
+/**
+ * Palavras de contexto do VisuAlg (RF26): só têm significado especial nestas posições;
+ * em qualquer outro lugar continuam sendo identificadores comuns.
+ */
+export function ehPalavraDeContexto(cod: Token[], k: number): boolean {
+  const t = cod[k];
+  if (t.norm === 'pausa') return cod.length === 1;
+  if (t.norm === 'timer') {
+    const prox = cod[1];
+    return k === 0 && !!prox && !(ehAtribuicao(prox) || ['=', '[', '.', '('].includes(prox.texto));
+  }
+  if (t.norm === 'on' || t.norm === 'off') {
+    const ant = cod[k - 1];
+    return !!ant && (ant.norm === 'aleatorio' || ant.norm === 'timer');
+  }
+  return false;
 }
 
 /** Junta tokens de um tipo: `vetor[1..10] de inteiro`. */
@@ -683,6 +708,7 @@ export function analisar(texto: string, opcoes: OpcoesAnalise = {}): Analise {
       const t = cod[k];
       if (t.tipo !== 'palavra' || t.classe !== 'ident' || tokensDeclaracao.has(t)) continue;
       if (cod[k - 1]?.texto === '.') continue; // campo de registro: aluno.nome
+      if (ehPalavraDeContexto(cod, k)) continue; // pausa, timer on/off, aleatorio on/off (RF26)
       usos.push({ token: t, rotina: rotinaAtual, chamada: cod[k + 1]?.texto === '(' });
     }
 

@@ -74,7 +74,7 @@ describe('formatador', () => {
 
   it('mantém o número de linhas e é idempotente nos exemplos e fixtures', () => {
     const arquivos = [
-      ...fs.readdirSync(path.join(RAIZ, 'exemplos')).map((f) => `exemplos/${f}`),
+      ...fs.readdirSync(path.join(RAIZ, 'exemplos')).filter((f) => f.endsWith('.alg')).map((f) => `exemplos/${f}`),
       'test/fixtures/completo.alg',
       'test/fixtures/completo-maiusculas.alg',
     ];
@@ -90,7 +90,7 @@ describe('formatador', () => {
   });
 
   it('exemplos já formatados (3 espaços, caixa preservada, com acentos) ficam iguais', () => {
-    for (const f of fs.readdirSync(path.join(RAIZ, 'exemplos'))) {
+    for (const f of fs.readdirSync(path.join(RAIZ, 'exemplos')).filter((x) => x.endsWith('.alg'))) {
       const original = lerArquivo(`exemplos/${f}`);
       assert.strictEqual(formatarTexto(original, { ...padrao, caixa: 'preservar', acentos: f.startsWith('09') }), original, f);
     }

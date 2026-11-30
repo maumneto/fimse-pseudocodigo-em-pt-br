@@ -10,6 +10,9 @@
       "include": "#textos"
     },
     {
+      "include": "#comandos-contexto"
+    },
+    {
       "include": "#cabecalho-algoritmo"
     },
     {
@@ -109,6 +112,40 @@
         }
       ]
     },
+    "comandos-contexto": {
+      "patterns": [
+        {
+          "match": "(?i)^\\s*(pausa)\\s*(?=$|//|\\{)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.pseudocodigo"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(aleatorio)\\s+(on|off)(?![\\p{L}\\p{N}_])",
+          "captures": {
+            "1": {
+              "name": "support.function.builtin.pseudocodigo"
+            },
+            "2": {
+              "name": "constant.language.pseudocodigo"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(timer)\\s+(?:(on|off)(?![\\p{L}\\p{N}_])|(?=\\d))",
+          "captures": {
+            "1": {
+              "name": "keyword.control.pseudocodigo"
+            },
+            "2": {
+              "name": "constant.language.pseudocodigo"
+            }
+          }
+        }
+      ]
+    },
     "cabecalho-algoritmo": {
       "match": "(?i)(?<![\\p{L}\\p{N}_])(algoritmo)\\s+(([\"“”])[^\"“”]*([\"“”])?)",
       "captures": {
@@ -162,7 +199,7 @@
           "name": "constant.language.boolean.pseudocodigo"
         },
         {
-          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:limpatela|arredonda|aleatorio|numpcarac|caracpnum|escreval|escrever|imprimir|potencia|escreva|imprima|tamanho|maiusc|minusc|raizq|compr|copia|carac|leia|quad|logn|abs|exp|log|sen|cos|tan|int|pos|asc|ler|pi)(?![\\p{L}\\p{N}_])",
+          "match": "(?i)(?<![\\p{L}\\p{N}_])(?:limpatela|arredonda|aleatorio|numpcarac|caracpnum|escreval|escrever|imprimir|potencia|escreva|imprima|tamanho|maiusc|minusc|raizq|randi|compr|copia|carac|leia|quad|logn|rand|abs|exp|log|sen|cos|tan|int|pos|asc|ler|pi)(?![\\p{L}\\p{N}_])",
           "name": "support.function.builtin.pseudocodigo"
         }
       ]

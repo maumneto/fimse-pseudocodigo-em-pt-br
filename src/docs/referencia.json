@@ -4,7 +4,9 @@
     "sintaxe": "algoritmo \"Nome\"\nvar\n   ...\ninicio\n   ...\nfimalgoritmo",
     "exemplo": "algoritmo \"OlaMundo\"\ninicio\n   escreval(\"Olá, mundo!\")\nfimalgoritmo"
   },
-  "fimalgoritmo": { "ver": "algoritmo" },
+  "fimalgoritmo": {
+    "ver": "algoritmo"
+  },
   "var": {
     "descricao": "Seção de declaração de variáveis. Cada linha declara um ou mais nomes e o tipo.",
     "sintaxe": "var\n   nome1, nome2: tipo",
@@ -30,29 +32,45 @@
     "sintaxe": "Nome = registro\n   campo: tipo\nfimregistro",
     "exemplo": "Ponto = registro\n   x, y: real\nfimregistro"
   },
-  "fimregistro": { "ver": "registro" },
+  "fimregistro": {
+    "ver": "registro"
+  },
   "se": {
     "descricao": "Estrutura condicional: executa os comandos somente se a condição for verdadeira. O `senao` é opcional.",
     "sintaxe": "se condição entao\n   comandos\nsenao\n   comandos\nfimse",
     "exemplo": "se media >= 7 entao\n   escreval(\"Aprovado\")\nsenao\n   escreval(\"Reprovado\")\nfimse"
   },
-  "entao": { "ver": "se" },
-  "senao": { "ver": "se" },
-  "fimse": { "ver": "se" },
+  "entao": {
+    "ver": "se"
+  },
+  "senao": {
+    "ver": "se"
+  },
+  "fimse": {
+    "ver": "se"
+  },
   "escolha": {
     "descricao": "Seleção múltipla: compara uma expressão com vários valores. `outrocaso` trata qualquer valor não listado.",
     "sintaxe": "escolha expressão\n   caso valor1, valor2\n      comandos\n   outrocaso\n      comandos\nfimescolha",
     "exemplo": "escolha opcao\n   caso 1\n      escreval(\"Somar\")\n   caso 2\n      escreval(\"Subtrair\")\n   outrocaso\n      escreval(\"Opção inválida\")\nfimescolha"
   },
-  "caso": { "ver": "escolha" },
-  "outrocaso": { "ver": "escolha" },
-  "fimescolha": { "ver": "escolha" },
+  "caso": {
+    "ver": "escolha"
+  },
+  "outrocaso": {
+    "ver": "escolha"
+  },
+  "fimescolha": {
+    "ver": "escolha"
+  },
   "enquanto": {
     "descricao": "Repetição com teste no início: repete enquanto a condição for verdadeira. Pode não executar nenhuma vez.",
     "sintaxe": "enquanto condição faca\n   comandos\nfimenquanto",
     "exemplo": "enquanto i <= 10 faca\n   escreval(i)\n   i <- i + 1\nfimenquanto"
   },
-  "fimenquanto": { "ver": "enquanto" },
+  "fimenquanto": {
+    "ver": "enquanto"
+  },
   "faca": {
     "descricao": "Encerra o cabeçalho de `enquanto` e de `para`. Os comandos seguintes formam o corpo da repetição.",
     "sintaxe": "enquanto condição faca ... fimenquanto\npara i de 1 ate n faca ... fimpara",
@@ -63,9 +81,15 @@
     "sintaxe": "para variável de início ate fim [passo incremento] faca\n   comandos\nfimpara",
     "exemplo": "para i de 10 ate 0 passo -2 faca\n   escreval(i)\nfimpara"
   },
-  "de": { "ver": "para" },
-  "passo": { "ver": "para" },
-  "fimpara": { "ver": "para" },
+  "de": {
+    "ver": "para"
+  },
+  "passo": {
+    "ver": "para"
+  },
+  "fimpara": {
+    "ver": "para"
+  },
   "ate": {
     "descricao": "No `para`, indica o valor final do contador. No `repita`, fecha o bloco com a condição de parada.",
     "sintaxe": "para i de 1 ate n faca ... fimpara\nrepita ... ate condição",
@@ -91,13 +115,17 @@
     "sintaxe": "funcao nome(param: tipo): tipoRetorno\nvar\n   ...\ninicio\n   ...\n   retorne valor\nfimfuncao",
     "exemplo": "funcao media(a, b: real): real\ninicio\n   retorne (a + b) / 2\nfimfuncao"
   },
-  "fimfuncao": { "ver": "funcao" },
+  "fimfuncao": {
+    "ver": "funcao"
+  },
   "procedimento": {
     "descricao": "Sub-rotina que executa comandos e não devolve valor. Use `var` antes do parâmetro para passagem por referência.",
     "sintaxe": "procedimento nome(param: tipo)\nvar\n   ...\ninicio\n   ...\nfimprocedimento",
     "exemplo": "procedimento linha(n: inteiro)\nvar\n   i: inteiro\ninicio\n   para i de 1 ate n faca\n      escreva(\"-\")\n   fimpara\n   escreval(\"\")\nfimprocedimento"
   },
-  "fimprocedimento": { "ver": "procedimento" },
+  "fimprocedimento": {
+    "ver": "procedimento"
+  },
   "inteiro": {
     "descricao": "Tipo numérico sem casas decimais: …, -2, -1, 0, 1, 2, …",
     "sintaxe": "nome: inteiro",
@@ -193,32 +221,156 @@
     "sintaxe": "limpatela",
     "exemplo": "limpatela\nescreval(\"Menu\")"
   },
-  "abs": { "descricao": "Valor absoluto (módulo) de um número.", "sintaxe": "abs(x)", "exemplo": "distancia <- abs(a - b)" },
-  "raizq": { "descricao": "Raiz quadrada.", "sintaxe": "raizq(x)", "exemplo": "hipotenusa <- raizq(a^2 + b^2)" },
-  "quad": { "descricao": "Quadrado de um número (x²).", "sintaxe": "quad(x)", "exemplo": "area <- quad(lado)" },
-  "exp": { "descricao": "Potenciação: base elevada ao expoente.", "sintaxe": "exp(base, expoente)", "exemplo": "cubo <- exp(x, 3)" },
-  "log": { "descricao": "Logaritmo na base 10.", "sintaxe": "log(x)", "exemplo": "ordem <- log(1000)" },
-  "logn": { "descricao": "Logaritmo natural (base e).", "sintaxe": "logn(x)", "exemplo": "y <- logn(x)" },
-  "sen": { "descricao": "Seno de um ângulo em radianos.", "sintaxe": "sen(x)", "exemplo": "y <- sen(pi / 2)" },
-  "cos": { "descricao": "Cosseno de um ângulo em radianos.", "sintaxe": "cos(x)", "exemplo": "y <- cos(0)" },
-  "tan": { "descricao": "Tangente de um ângulo em radianos.", "sintaxe": "tan(x)", "exemplo": "y <- tan(pi / 4)" },
-  "int": { "descricao": "Parte inteira de um número real (descarta as casas decimais).", "sintaxe": "int(x)", "exemplo": "inteiro <- int(7.9)  // 7" },
-  "arredonda": { "descricao": "Arredonda para o inteiro mais próximo.", "sintaxe": "arredonda(x)", "exemplo": "n <- arredonda(7.5)  // 8" },
-  "aleatorio": { "descricao": "Gera valores aleatórios (no VisuAlg também é um comando que liga a geração automática nos `leia`).", "sintaxe": "aleatorio [inicio, fim]", "exemplo": "aleatorio 1, 100\nleia(x)\naleatorio off" },
-  "pi": { "descricao": "Constante π ≈ 3.14159.", "sintaxe": "pi", "exemplo": "area <- pi * quad(raio)" },
-  "compr": { "descricao": "Quantidade de caracteres de um texto.", "sintaxe": "compr(texto)", "exemplo": "tamanho <- compr(nome)" },
-  "copia": { "descricao": "Copia parte de um texto: a partir da posição, n caracteres.", "sintaxe": "copia(texto, posição, n)", "exemplo": "inicial <- copia(nome, 1, 1)" },
-  "maiusc": { "descricao": "Converte o texto para MAIÚSCULAS.", "sintaxe": "maiusc(texto)", "exemplo": "escreval(maiusc(nome))" },
-  "minusc": { "descricao": "Converte o texto para minúsculas.", "sintaxe": "minusc(texto)", "exemplo": "resp <- minusc(resp)" },
-  "pos": { "descricao": "Posição em que um texto aparece dentro de outro (0 se não aparece).", "sintaxe": "pos(procurado, texto)", "exemplo": "p <- pos(\"@\", email)" },
-  "asc": { "descricao": "Código ASCII de um caractere.", "sintaxe": "asc(c)", "exemplo": "codigo <- asc(\"A\")  // 65" },
-  "carac": { "descricao": "Caractere correspondente a um código ASCII.", "sintaxe": "carac(codigo)", "exemplo": "letra <- carac(65)  // \"A\"" },
-  "numpcarac": { "descricao": "Converte número em texto.", "sintaxe": "numpcarac(n)", "exemplo": "texto <- numpcarac(42)" },
-  "caracpnum": { "descricao": "Converte texto em número.", "sintaxe": "caracpnum(texto)", "exemplo": "n <- caracpnum(\"42\")" },
-  "escrever": { "ver": "escreva" },
-  "imprima": { "ver": "escreva" },
-  "imprimir": { "ver": "escreva" },
-  "ler": { "ver": "leia" },
-  "potencia": { "descricao": "Potenciação (Portugol): base elevada ao expoente.", "sintaxe": "potencia(base, expoente)", "exemplo": "y <- potencia(2, 10)" },
-  "tamanho": { "descricao": "Tamanho de um texto ou vetor (Portugol).", "sintaxe": "tamanho(x)", "exemplo": "n <- tamanho(nome)" }
+  "abs": {
+    "descricao": "Valor absoluto (módulo) de um número.",
+    "sintaxe": "abs(x)",
+    "exemplo": "distancia <- abs(a - b)"
+  },
+  "raizq": {
+    "descricao": "Raiz quadrada.",
+    "sintaxe": "raizq(x)",
+    "exemplo": "hipotenusa <- raizq(a^2 + b^2)"
+  },
+  "quad": {
+    "descricao": "Quadrado de um número (x²).",
+    "sintaxe": "quad(x)",
+    "exemplo": "area <- quad(lado)"
+  },
+  "exp": {
+    "descricao": "Potenciação: base elevada ao expoente.",
+    "sintaxe": "exp(base, expoente)",
+    "exemplo": "cubo <- exp(x, 3)"
+  },
+  "log": {
+    "descricao": "Logaritmo na base 10.",
+    "sintaxe": "log(x)",
+    "exemplo": "ordem <- log(1000)"
+  },
+  "logn": {
+    "descricao": "Logaritmo natural (base e).",
+    "sintaxe": "logn(x)",
+    "exemplo": "y <- logn(x)"
+  },
+  "sen": {
+    "descricao": "Seno de um ângulo em radianos.",
+    "sintaxe": "sen(x)",
+    "exemplo": "y <- sen(pi / 2)"
+  },
+  "cos": {
+    "descricao": "Cosseno de um ângulo em radianos.",
+    "sintaxe": "cos(x)",
+    "exemplo": "y <- cos(0)"
+  },
+  "tan": {
+    "descricao": "Tangente de um ângulo em radianos.",
+    "sintaxe": "tan(x)",
+    "exemplo": "y <- tan(pi / 4)"
+  },
+  "int": {
+    "descricao": "Parte inteira de um número real (descarta as casas decimais).",
+    "sintaxe": "int(x)",
+    "exemplo": "inteiro <- int(7.9)  // 7"
+  },
+  "arredonda": {
+    "descricao": "Arredonda para o inteiro mais próximo.",
+    "sintaxe": "arredonda(x)",
+    "exemplo": "n <- arredonda(7.5)  // 8"
+  },
+  "aleatorio": {
+    "descricao": "Gera valores aleatórios (no VisuAlg também é um comando que liga a geração automática nos `leia`).",
+    "sintaxe": "aleatorio [inicio, fim]",
+    "exemplo": "aleatorio 1, 100\nleia(x)\naleatorio off"
+  },
+  "pi": {
+    "descricao": "Constante π ≈ 3.14159.",
+    "sintaxe": "pi",
+    "exemplo": "area <- pi * quad(raio)"
+  },
+  "compr": {
+    "descricao": "Quantidade de caracteres de um texto.",
+    "sintaxe": "compr(texto)",
+    "exemplo": "tamanho <- compr(nome)"
+  },
+  "copia": {
+    "descricao": "Copia parte de um texto: a partir da posição, n caracteres.",
+    "sintaxe": "copia(texto, posição, n)",
+    "exemplo": "inicial <- copia(nome, 1, 1)"
+  },
+  "maiusc": {
+    "descricao": "Converte o texto para MAIÚSCULAS.",
+    "sintaxe": "maiusc(texto)",
+    "exemplo": "escreval(maiusc(nome))"
+  },
+  "minusc": {
+    "descricao": "Converte o texto para minúsculas.",
+    "sintaxe": "minusc(texto)",
+    "exemplo": "resp <- minusc(resp)"
+  },
+  "pos": {
+    "descricao": "Posição em que um texto aparece dentro de outro (0 se não aparece).",
+    "sintaxe": "pos(procurado, texto)",
+    "exemplo": "p <- pos(\"@\", email)"
+  },
+  "asc": {
+    "descricao": "Código ASCII de um caractere.",
+    "sintaxe": "asc(c)",
+    "exemplo": "codigo <- asc(\"A\")  // 65"
+  },
+  "carac": {
+    "descricao": "Caractere correspondente a um código ASCII.",
+    "sintaxe": "carac(codigo)",
+    "exemplo": "letra <- carac(65)  // \"A\""
+  },
+  "numpcarac": {
+    "descricao": "Converte número em texto.",
+    "sintaxe": "numpcarac(n)",
+    "exemplo": "texto <- numpcarac(42)"
+  },
+  "caracpnum": {
+    "descricao": "Converte texto em número.",
+    "sintaxe": "caracpnum(texto)",
+    "exemplo": "n <- caracpnum(\"42\")"
+  },
+  "escrever": {
+    "ver": "escreva"
+  },
+  "imprima": {
+    "ver": "escreva"
+  },
+  "imprimir": {
+    "ver": "escreva"
+  },
+  "ler": {
+    "ver": "leia"
+  },
+  "potencia": {
+    "descricao": "Potenciação (Portugol): base elevada ao expoente.",
+    "sintaxe": "potencia(base, expoente)",
+    "exemplo": "y <- potencia(2, 10)"
+  },
+  "tamanho": {
+    "descricao": "Tamanho de um texto ou vetor (Portugol).",
+    "sintaxe": "tamanho(x)",
+    "exemplo": "n <- tamanho(nome)"
+  },
+  "rand": {
+    "descricao": "Número real aleatório entre 0 (inclusive) e 1 (exclusive).",
+    "sintaxe": "rand",
+    "exemplo": "sorteio <- rand * 10"
+  },
+  "randi": {
+    "descricao": "Número inteiro aleatório de 0 até n − 1.",
+    "sintaxe": "randi(n)",
+    "exemplo": "dado <- randi(6) + 1"
+  },
+  "pausa": {
+    "descricao": "Pausa a execução até o aluno pressionar Enter. Útil para observar a saída no meio do algoritmo.",
+    "sintaxe": "pausa",
+    "exemplo": "escreval(\"Resultado parcial: \", soma)\npausa"
+  },
+  "timer": {
+    "descricao": "Comando do VisuAlg para executar com intervalo entre as linhas. Ainda não é suportado pelo FimSe e é ignorado.",
+    "sintaxe": "timer on | timer off | timer N",
+    "exemplo": "timer 500"
+  }
 }

@@ -32,8 +32,55 @@ fimalgoritmo
 | **Formatação** | Reindenta, ajusta espaços e padroniza a caixa das palavras-chave (`Shift+Alt+F`) |
 | **Documentação no mouse** | Explicação, sintaxe e exemplo de cada palavra-chave e função nativa |
 | **Autocompletar** | Sugere o fechamento do bloco aberto, `entao`/`faca`, variáveis do escopo e funções nativas |
+| **Executar** ▶ | Executa o algoritmo num terminal dentro do VS Code, com `leia` e `escreva` (`Ctrl+F9` / `Cmd+F9`) |
+| **Erros de execução didáticos** | Divisão por zero, índice fora do vetor etc. com a linha destacada no editor e link clicável no terminal |
 
 Arquivos reconhecidos: `.alg`, `.pseudo`, `.por`, `.psc`, e também qualquer arquivo cuja primeira linha comece com `algoritmo`.
+
+## Executar
+
+Com um arquivo `.alg` aberto, clique em **▶** no canto superior direito do editor ou pressione `Ctrl+F9` (`Cmd+F9` no Mac). O algoritmo roda no terminal **FimSe: \<nome do algoritmo\>**:
+
+```
+▶ Executando "Media"…
+Primeira nota: 7.5
+Segunda nota: 9
+Média:  8.25
+Aprovado
+■ Fim da execução — 3,21 s
+```
+
+- **`leia`**: o terminal espera você digitar e apertar Enter. Dá para apagar, mover o cursor com as setas e colar. Se o valor não servir para o tipo da variável (ex.: `abc` num `inteiro`), aparece uma explicação e o valor é pedido de novo.
+- **Parar**: clique em **⏹** (o ▶ vira ⏹ durante a execução) ou aperte `Ctrl+C` no terminal. Funciona mesmo num laço infinito, e o VS Code não trava.
+- **Antes de executar**, a extensão confere o algoritmo. Se houver erros (bloco sem fechamento, variável não declarada, tipos incompatíveis…), a execução não começa e o painel Problemas mostra o que corrigir. Avisos não impedem a execução.
+- **Erros durante a execução** aparecem em vermelho no terminal (*"Erro na linha 12: …"*). Clicar em "linha 12" leva até a linha, que fica destacada no editor.
+- `limpatela` limpa o terminal; `pausa` espera um Enter para continuar.
+
+| Código | Erro de execução |
+|---|---|
+| EXE01 | Divisão por zero |
+| EXE02 | Índice fora do vetor |
+| EXE03 | Valor real guardado em variável inteira (use `int()` ou `arredonda()`) |
+| EXE04 | Formato inválido no `escreva` (largura ou casas negativas) |
+| EXE05 | Função terminou sem `retorne` |
+| EXE06 | Valor inválido para uma função nativa (ex.: `raizq(-4)`) |
+| EXE07 | Recursão profunda demais (padrão: 1.000 chamadas) |
+| EXE08 | Passos demais: possível laço infinito (padrão: 10 milhões de comandos) |
+| EXE09 | `passo 0` no `para`, ou contador do `para` alterado dentro do laço |
+| EXE10 | Entrada inválida no `leia` (só com `entradaInvalida = erro`) |
+| EXE11 | Número grande demais para o tipo inteiro (acima de 9 quatrilhões) |
+| EXE12 | Índice de vetor não inteiro |
+
+### Diferenças em relação ao VisuAlg
+
+O FimSe segue o VisuAlg 3.0, com estas diferenças intencionais:
+
+- **Guardar um real numa variável inteira é erro (EXE03)**, mesmo quando o real não tem casas decimais (`n <- 6 / 2`). O VisuAlg trunca o valor sem avisar. No editor, o aviso PSC013 antecipa o problema.
+- **Variáveis precisam ser declaradas para executar**, inclusive no dialeto `livre`.
+- **Inteiros vão até 9.007.199.254.740.991** (2⁵³ − 1). Acima disso, erro EXE11 em vez de resultado errado.
+- **Faixas no `caso`** (`caso 1..5`) são aceitas.
+- Os comandos `aleatorio`, `timer`, `eco`, `cronometro`, `debug` e `arquivo` ainda não são suportados: aparecem como aviso e são ignorados.
+- Alinhamento de texto com largura (`t:10`) e as funções `rand`/`randi` ainda precisam ser conferidos com o VisuAlg.
 
 ## Estruturas prontas (snippets)
 
@@ -63,6 +110,8 @@ Com a caixa configurada em MAIÚSCULAS, ou com acentos ligados, as estruturas sa
 | Pseudocódigo: Inserir estrutura… | `Ctrl+Alt+P` / `Cmd+Alt+P` |
 | Pseudocódigo: Envolver seleção com… | — |
 | Pseudocódigo: Formatar documento | `Shift+Alt+F` (formatação padrão do VS Code) |
+| FimSe: Executar algoritmo | `Ctrl+F9` / `Cmd+F9` (ou o botão ▶ do editor) |
+| FimSe: Parar execução | botão ⏹ ou `Ctrl+C` no terminal |
 
 Os três últimos também ficam no menu de contexto do editor, no submenu **Pseudocódigo**.
 
@@ -80,6 +129,15 @@ Os três últimos também ficam no menu de contexto do editor, no submenu **Pseu
 | PSC008 | Informação | Atribuição com `=` | Troca por `<-` |
 | PSC009 | Erro | Texto sem aspas de fechamento | Fecha as aspas |
 | PSC010 | Erro | Comentário de bloco `{` sem `}` | — |
+| PSC011 | Erro | Comando ou expressão inválida (`x <- 3 +`, parêntese sem par) | — |
+| PSC012 | Erro | Tipos incompatíveis (`"a" * 2`, `se 5 entao`, limite de vetor que não é constante) | — |
+| PSC013 | Aviso | Valor real guardado em variável inteira (vai dar erro ao executar) | — |
+| PSC014 | Erro | Número errado de argumentos numa chamada | — |
+| PSC015 | Erro | `interrompa` fora de laço ou `retorne` fora de função | — |
+| PSC016 | Erro | Expressão passada para parâmetro por referência (`var`) | — |
+| PSC017 | Erro | Valor atribuído a uma constante | — |
+
+Os avisos PSC011 a PSC017 só aparecem quando a estrutura dos blocos está correta, para não gerar uma cascata de erros.
 
 ## Configurações
 
@@ -92,6 +150,11 @@ Os três últimos também ficam no menu de contexto do editor, no submenu **Pseu
 | `pseudocodigo.diagnosticos.habilitado` | `true` | Liga/desliga todos os avisos |
 | `pseudocodigo.diagnosticos.variaveisNaoDeclaradas` | `true` | Liga/desliga o PSC005 |
 | `pseudocodigo.decimal` | `ponto` | `ponto` ou `virgula` (com vírgula, `f(1,2)` também vira um número só) |
+| `pseudocodigo.execucao.limparTerminal` | `true` | Limpa o terminal a cada execução |
+| `pseudocodigo.execucao.entradaInvalida` | `perguntarNovamente` | `perguntarNovamente` ou `erro` (EXE10) quando o valor digitado no `leia` não serve |
+| `pseudocodigo.execucao.limitePassos` | `10000000` | Máximo de comandos antes do aviso de laço infinito (`0` = sem limite) |
+| `pseudocodigo.execucao.limiteRecursao` | `1000` | Máximo de chamadas uma dentro da outra |
+| `pseudocodigo.execucao.salvarAntes` | `false` | Salva o arquivo antes de executar |
 
 Exemplo para uma turma que escreve tudo em MAIÚSCULAS e com acentos (`settings.json`):
 
@@ -107,6 +170,8 @@ Exemplo para uma turma que escreve tudo em MAIÚSCULAS e com acentos (`settings.
 ## Exemplos
 
 A pasta `exemplos/` traz 10 algoritmos clássicos: média, fatorial, Fibonacci, maior de três, tabuada, busca linear, ordenação bolha, menu com `escolha`, conversão de temperatura (todo em MAIÚSCULAS) e contagem de vogais.
+
+Cada exemplo tem um `.entrada` (o que seria digitado, uma linha por `leia`) e um `.saida` (o que aparece no terminal, incluindo o que foi digitado). Os testes executam cada exemplo e comparam com o `.saida`. As saídas atuais foram **geradas pelo FimSe**; para validar a compatibilidade com o VisuAlg (RNF13), substitua-as pelas saídas do VisuAlg 3.0 com a mesma entrada e rode `npm test`.
 
 ## Desenvolvimento
 
@@ -138,6 +203,9 @@ src/
 │   └── formatter.ts        formatador (função pura)
 ├── providers/              dobra, pares, diagnósticos, correções, outline,
 │                           formatação, hover e autocompletar
+├── runtime/                execução: analisador completo (AST), semântica,
+│                           interpretador (gerador de passos), saída, nativas
+├── execucao/               terminal, edição da linha do leia, controlador
 ├── commands/comandos.ts    novo algoritmo, inserir estrutura, envolver seleção
 ├── templates/estruturas.ts modelos das estruturas (snippets e comandos)
 └── docs/referencia.json    textos do hover (editáveis)

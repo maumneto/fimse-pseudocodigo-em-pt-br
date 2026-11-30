@@ -106,5 +106,21 @@ inicio
 //          ^^^^^ support.function.builtin.pseudocodigo
 //                       ^^^^^ support.function.builtin.pseudocodigo
 //                                    ^^^ keyword.operator.arithmetic.pseudocodigo
+   pausa
+// ^^^^^ keyword.control.pseudocodigo
+   pausa <- 1
+// ^^^^^ variable.other.pseudocodigo - keyword.control.pseudocodigo
+   timer on
+// ^^^^^ keyword.control.pseudocodigo
+//       ^^ constant.language.pseudocodigo
+   aleatorio off
+// ^^^^^^^^^ support.function.builtin.pseudocodigo
+//           ^^^ constant.language.pseudocodigo
+   on <- off + 1
+// ^^ variable.other.pseudocodigo
+//       ^^^ variable.other.pseudocodigo
+   x <- randi(6) + rand
+//      ^^^^^ support.function.builtin.pseudocodigo
+//                 ^^^^ support.function.builtin.pseudocodigo
 fimalgoritmo
 // <------------ keyword.other.structure.pseudocodigo
