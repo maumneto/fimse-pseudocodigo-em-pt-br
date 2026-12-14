@@ -362,7 +362,10 @@ describe('execução — exemplos e desempenho', () => {
     assert.strictEqual(executarTexto(maiusculo, ['7.5', '9']).saida, executarTexto(t, ['7.5', '9']).saida);
   });
 
-  it('desempenho: 1 milhão de comandos simples em menos de 1 s (RNF12)', () => {
+  it('desempenho: 1 milhão de comandos simples em menos de 1 s (RNF12)', function () {
+    // O tempo-limite do Mocha (2 s) não pode cortar o teste antes da asserção abaixo,
+    // que é quem decide (com a cobertura ligada, o limite triplica).
+    this.timeout(limiteDeTempo(1500) + 10000);
     const t0 = Date.now();
     const r = rodar('i, s: inteiro', 'para i de 1 ate 1000000 faca\n   s <- s + 1\nfimpara\nescreval(s)');
     const ms = Date.now() - t0;

@@ -96,7 +96,8 @@ describe('formatador', () => {
     }
   });
 
-  it('formatação de arquivo grande em menos de 50 ms por 2.000 linhas', () => {
+  it('formatação de arquivo grande em menos de 50 ms por 2.000 linhas', function () {
+    this.timeout(limiteDeTempo(250) + 10000);
     const base = lerArquivo('test/fixtures/completo.alg');
     const grande = Array.from({ length: 60 }, () => base).join('\n'); // ~2.100 linhas
     const t0 = Date.now();
