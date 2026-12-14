@@ -2,7 +2,7 @@ import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
 import { OpcoesFormatacao, formatarTexto } from '../../src/language/formatter';
-import { RAIZ, lerArquivo } from './auxiliar';
+import { RAIZ, lerArquivo, limiteDeTempo } from './auxiliar';
 
 const padrao: OpcoesFormatacao = { caixa: 'minusculas', acentos: false, atribuicao: '<-', tamanhoTab: 3, usarEspacos: true };
 const fmt = (linhas: string[], op: Partial<OpcoesFormatacao> = {}) => formatarTexto(linhas.join('\n'), { ...padrao, ...op }).split('\n');
@@ -102,6 +102,6 @@ describe('formatador', () => {
     const t0 = Date.now();
     formatarTexto(grande, padrao);
     const ms = Date.now() - t0;
-    assert.ok(ms < 250, `levou ${ms} ms`); // margem para máquinas de CI lentas
+    assert.ok(ms < limiteDeTempo(250), `levou ${ms} ms`); // margem para máquinas de CI lentas
   });
 });

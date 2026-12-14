@@ -18,6 +18,9 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
     ignore:
+      # Versões principais (eslint 10, mocha 12, vsce 4…) mudam a API e são atualizadas à mão.
+      - dependency-name: '*'
+        update-types: [version-update:semver-major]
       # A versão de @types/vscode precisa acompanhar engines.vscode (^1.85.0).
       - dependency-name: '@types/vscode'
         update-types: [version-update:semver-major, version-update:semver-minor]

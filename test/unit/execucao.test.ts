@@ -4,7 +4,7 @@ import * as path from 'path';
 import { analisarPrograma } from '../../src/runtime/analisador';
 import { compilar, executarTexto, OpcoesExecutor } from '../../src/runtime/executor';
 import { arredondarTexto, converterEntrada, formatarReal, formatarValor } from '../../src/runtime/saida';
-import { RAIZ, lerArquivo } from './auxiliar';
+import { RAIZ, lerArquivo, limiteDeTempo } from './auxiliar';
 
 /** Monta um algoritmo com as declarações e o corpo dados. */
 function alg(decl: string, corpo: string, extra = ''): string {
@@ -368,6 +368,6 @@ describe('execução — exemplos e desempenho', () => {
     const ms = Date.now() - t0;
     assert.strictEqual(r.saida, '1000000\n');
     assert.ok(r.passos >= 1_000_000, `passos: ${r.passos}`);
-    assert.ok(ms < 1500, `levou ${ms} ms`); // margem para máquinas de CI lentas
+    assert.ok(ms < limiteDeTempo(1500), `levou ${ms} ms`); // margem para máquinas de CI lentas
   });
 });

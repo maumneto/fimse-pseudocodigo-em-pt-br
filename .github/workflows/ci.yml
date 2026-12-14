@@ -50,7 +50,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Testes de unidade (com cobertura)
+      - name: Testes de unidade
+        run: npm run test:unit
+
+      - name: Cobertura dos testes
         run: |
           set -o pipefail
           npm run test:coverage | tee cobertura.txt
