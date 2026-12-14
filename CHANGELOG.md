@@ -16,6 +16,7 @@ Início do módulo de depuração e melhorias internas.
 
 ### Melhorado (sem mudança de comportamento)
 - Teste de integração: usava o ID antigo da extensão (`mauriciomoreira.pseudocodigo-ptbr`) e não conferia o comando do teste de mesa.
+- `@vscode/test-electron` 3.1: o teste de integração voltou a abrir o VS Code no macOS (a partir do VS Code 1.110 o executável se chama `Code`, não mais `Electron`). Para desenvolver, agora é preciso Node.js 22 ou superior.
 - Interpretador: a avaliação de expressões, que se repetia em 21 lugares, virou um único auxiliar (`avaliarDepois`).
 - `config.ts`: os dois caches por documento (análise e compilação) agora usam a mesma classe `CacheDeDocumento`.
 - `saida.ts` usa a função `normalizar` de `keywords.ts` em vez de uma cópia.

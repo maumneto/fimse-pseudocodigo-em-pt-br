@@ -194,7 +194,7 @@ Cada exemplo tem um `.entrada` (o que seria digitado, uma linha por `leia`) e um
 
 ## Desenvolvimento
 
-Requisitos: Node.js 20 ou superior (o CI usa o 24).
+Requisitos: Node.js 22 ou superior (o CI usa o 24).
 
 ```bash
 npm install
