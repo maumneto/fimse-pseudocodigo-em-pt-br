@@ -4,6 +4,8 @@
 
 Extensão do VS Code para escrever **pseudocódigo em português** (estilo VisuAlg/Portugol) com realce de sintaxe, estruturas prontas, avisos didáticos, formatação automática, execução no terminal e teste de mesa. Feita para disciplinas de Lógica de Programação, Algoritmos e Fundamentos de Programação.
 
+**Site:** [maumneto.github.io/fimse](https://maumneto.github.io/fimse/), com os recursos, exemplos e o passo a passo de instalação.
+
 Funciona com palavras-chave em **minúsculas, MAIÚSCULAS ou caixa mista**, com ou sem acentos: `se`, `SE`, `Se`, `então`, `ENTÃO` e `entao` são todos reconhecidos.
 
 ```
@@ -130,8 +132,9 @@ Com a caixa configurada em MAIÚSCULAS, ou com acentos ligados, as estruturas sa
 | FimSe: Executar algoritmo | `Ctrl+F9` / `Cmd+F9` (ou o botão ▶ do editor) |
 | FimSe: Parar execução | botão ⏹ ou `Ctrl+C` no terminal |
 | FimSe: Gerar teste de mesa | botão de tabela ao lado do ▶ |
+| FimSe: Abrir o site do FimSe | — |
 
-Executar, Parar, Gerar teste de mesa, Inserir estrutura, Envolver seleção e Formatar também ficam no menu de contexto do editor, no submenu **Pseudocódigo**.
+Executar, Parar, Gerar teste de mesa, Inserir estrutura, Envolver seleção, Formatar e Abrir o site também ficam no menu de contexto do editor, no submenu **Pseudocódigo**.
 
 ## Avisos e correções
 
@@ -261,4 +264,4 @@ A gramática TextMate e o arquivo de snippets são **gerados** a partir de `keyw
 
 ## Licença
 
-MIT © Maurício Moreira Neto
+MIT © Maurício Moreira Neto · [Site do FimSe](https://maumneto.github.io/fimse/)

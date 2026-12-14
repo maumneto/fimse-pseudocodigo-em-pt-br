@@ -29,5 +29,6 @@
   "cfg.exec.limiteRecursao": "Máximo de chamadas de função/procedimento uma dentro da outra (EXE07).",
   "cfg.exec.salvarAntes": "Salva o arquivo antes de executar.",
   "cmd.testeDeMesa": "Gerar teste de mesa",
-  "cfg.testeDeMesa.limiteLinhas": "Máximo de passos (linhas) na tabela do teste de mesa. Ao chegar nele, o teste para e avisa que pode haver um laço infinito."
+  "cfg.testeDeMesa.limiteLinhas": "Máximo de passos (linhas) na tabela do teste de mesa. Ao chegar nele, o teste para e avisa que pode haver um laço infinito.",
+  "cmd.abrirSite": "Abrir o site do FimSe"
 }

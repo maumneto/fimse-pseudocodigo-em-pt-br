@@ -5,6 +5,7 @@
 import * as vscode from 'vscode';
 import { envolverCom, formatar, inserirEstrutura, novoAlgoritmo } from './commands/comandos';
 import { SELETOR, limparCache } from './config';
+import { abrirSite } from './commands/site';
 import { ControladorTesteDeMesa } from './depuracao/painelTesteDeMesa';
 import { ControladorExecucao } from './execucao/controlador';
 import { ProvedorCorrecoes } from './providers/codeActions';
@@ -44,6 +45,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('pseudocodigo.executar', (uri?: vscode.Uri) => execucao.executar(uri)),
     vscode.commands.registerCommand('pseudocodigo.parar', () => execucao.parar()),
     vscode.commands.registerCommand('pseudocodigo.testeDeMesa', (uri?: vscode.Uri) => testeDeMesa.gerar(uri)),
+    vscode.commands.registerCommand('pseudocodigo.abrirSite', abrirSite),
 
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('pseudocodigo')) {

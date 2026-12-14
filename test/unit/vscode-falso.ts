@@ -98,6 +98,9 @@ class EventEmitter<T> {
 
 class Uri {
   constructor(readonly caminho: string) {}
+  static parse(caminho: string) {
+    return new Uri(caminho);
+  }
   toString() {
     return this.caminho;
   }
@@ -117,6 +120,7 @@ export const registro = {
   inputBoxes: [] as { title?: string; prompt?: string; value?: string; validateInput?: (t: string) => unknown }[],
   paineis: [] as { titulo: string; webview: { html: string; cspSource: string; enviar(m: unknown): Promise<void> }; revelado: number }[],
   areaDeTransferencia: '',
+  enderecosAbertos: [] as string[],
   documentosMostrados: [] as { uri: unknown; selection?: Range }[],
 };
 
@@ -135,6 +139,10 @@ const api = {
   OverviewRulerLane: { Left: 1, Center: 2, Right: 4, Full: 7 },
   ViewColumn: { Active: -1, Beside: -2, One: 1, Two: 2 },
   env: {
+    openExternal: async (uri: { toString(): string }) => {
+      registro.enderecosAbertos.push(uri.toString());
+      return true;
+    },
     clipboard: {
       writeText: async (t: string) => {
         registro.areaDeTransferencia = t;

@@ -2,13 +2,14 @@
   "name": "fimse-pseudocodigo",
   "displayName": "FimSe: Pseudocódigo em Português Brasileiro",
   "description": "Pseudocódigo em português no VS Code: realce, estruturas prontas, avisos didáticos, formatação, execução e teste de mesa. Compatível com a sintaxe do VisuAlg, em minúsculas ou MAIÚSCULAS.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "publisher": "maumneto",
   "author": {
     "name": "Maurício Moreira Neto",
     "email": "maumneto@gmail.com"
   },
   "license": "MIT",
+  "homepage": "https://maumneto.github.io/fimse/",
   "repository": {
     "type": "git",
     "url": "https://github.com/maumneto/fimse-pseudocodigo-em-pt-br.git"
@@ -124,6 +125,12 @@
         "title": "%cmd.testeDeMesa%",
         "category": "FimSe",
         "icon": "$(table)"
+      },
+      {
+        "command": "pseudocodigo.abrirSite",
+        "title": "%cmd.abrirSite%",
+        "category": "FimSe",
+        "icon": "$(globe)"
       }
     ],
     "submenus": [
@@ -166,6 +173,10 @@
         {
           "command": "pseudocodigo.formatar",
           "group": "2@1"
+        },
+        {
+          "command": "pseudocodigo.abrirSite",
+          "group": "9@1"
         }
       ],
       "commandPalette": [

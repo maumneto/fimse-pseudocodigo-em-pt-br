@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1] — 2026-12-14
+
+### Adicionado
+- Link para o site do FimSe ([maumneto.github.io/fimse](https://maumneto.github.io/fimse/)): no Marketplace e na tela da extensão no VS Code (campo `homepage`), no README e no novo comando **FimSe: Abrir o site do FimSe** (Paleta de Comandos e submenu do editor).
+
 ## [1.2.0] — 2026-12-11
 
 Início do módulo de depuração e melhorias internas.
