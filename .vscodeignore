@@ -16,3 +16,5 @@ eslint.config.mjs
 docs-requisitos.md
 .gitignore
 *.vsix
+icons/icone.svg
+.github/**

@@ -1,6 +1,8 @@
 # FimSe: Pseudocódigo em Português Brasileiro
 
-Extensão do VS Code para escrever **pseudocódigo em português** (estilo VisuAlg/Portugol) com realce de sintaxe, estruturas prontas, avisos didáticos e formatação automática. Feita para disciplinas de Lógica de Programação, Algoritmos e Fundamentos de Programação.
+[![CI](https://github.com/maumneto/fimse-pseudocodigo-em-pt-br/actions/workflows/ci.yml/badge.svg)](https://github.com/maumneto/fimse-pseudocodigo-em-pt-br/actions/workflows/ci.yml)
+
+Extensão do VS Code para escrever **pseudocódigo em português** (estilo VisuAlg/Portugol) com realce de sintaxe, estruturas prontas, avisos didáticos, formatação automática, execução no terminal e teste de mesa. Feita para disciplinas de Lógica de Programação, Algoritmos e Fundamentos de Programação.
 
 Funciona com palavras-chave em **minúsculas, MAIÚSCULAS ou caixa mista**, com ou sem acentos: `se`, `SE`, `Se`, `então`, `ENTÃO` e `entao` são todos reconhecidos.
 
@@ -82,6 +84,21 @@ O FimSe segue o VisuAlg 3.0, com estas diferenças intencionais:
 - Os comandos `aleatorio`, `timer`, `eco`, `cronometro`, `debug` e `arquivo` ainda não são suportados: aparecem como aviso e são ignorados.
 - Alinhamento de texto com largura (`t:10`) e as funções `rand`/`randi` ainda precisam ser conferidos com o VisuAlg.
 
+## Teste de mesa
+
+Clique no ícone de tabela ao lado do ▶ (ou use **FimSe: Gerar teste de mesa** na Paleta de Comandos). O FimSe executa o algoritmo e monta a tabela que se faz no papel: uma linha por comando executado, uma coluna por variável, o resultado de cada condição e o que apareceu na tela.
+
+![Teste de mesa do exemplo de Fibonacci](imagens/teste-de-mesa.png)
+
+- **Entradas:** cada `leia` abre uma caixa de texto, que aceita só valores válidos para o tipo da variável. Em **Refazer teste**, as entradas da última vez já vêm preenchidas. Esc cancela.
+- **Variáveis:** a célula aparece em destaque no passo em que a variável recebe valor, mesmo que o valor não mude (`x <- 0` com `x` já valendo 0). Marque **Repetir os valores que não mudaram** para ver a tabela completa.
+- **Condições:** `se`, `enquanto` e `ate` mostram a condição e o resultado (`media >= 7 → verdadeiro`); o `para` mostra o teste do contador (`i <= 5: 3 <= 5 → verdadeiro`); o `escolha` mostra o caso escolhido.
+- **Clique numa linha** da tabela para ver o comando destacado no editor. As setas ↑ ↓ percorrem os passos.
+- **Copiar como Markdown** ou **como CSV** (separado por `;`, para Excel e Google Planilhas), para usar em listas de exercício e provas.
+- Erros de execução encerram a tabela com a mensagem e a linha. Um laço infinito para no limite de passos (`pseudocodigo.testeDeMesa.limiteLinhas`, padrão 500).
+
+> **Nesta versão**, o teste de mesa funciona com estruturas **sequenciais**, de **decisão** (`se`, `escolha`) e de **repetição** (`enquanto`, `para`, `repita`) usando variáveis simples (`inteiro`, `real`, `caractere`, `logico`). Algoritmos com funções, procedimentos, vetores ou registros recebem uma mensagem explicando o que ainda não é aceito; esses casos entram nas próximas versões.
+
 ## Estruturas prontas (snippets)
 
 | Prefixo | Gera |
@@ -112,8 +129,9 @@ Com a caixa configurada em MAIÚSCULAS, ou com acentos ligados, as estruturas sa
 | Pseudocódigo: Formatar documento | `Shift+Alt+F` (formatação padrão do VS Code) |
 | FimSe: Executar algoritmo | `Ctrl+F9` / `Cmd+F9` (ou o botão ▶ do editor) |
 | FimSe: Parar execução | botão ⏹ ou `Ctrl+C` no terminal |
+| FimSe: Gerar teste de mesa | botão de tabela ao lado do ▶ |
 
-Os três últimos também ficam no menu de contexto do editor, no submenu **Pseudocódigo**.
+Executar, Parar, Gerar teste de mesa, Inserir estrutura, Envolver seleção e Formatar também ficam no menu de contexto do editor, no submenu **Pseudocódigo**.
 
 ## Avisos e correções
 
@@ -155,6 +173,7 @@ Os avisos PSC011 a PSC017 só aparecem quando a estrutura dos blocos está corre
 | `pseudocodigo.execucao.limitePassos` | `10000000` | Máximo de comandos antes do aviso de laço infinito (`0` = sem limite) |
 | `pseudocodigo.execucao.limiteRecursao` | `1000` | Máximo de chamadas uma dentro da outra |
 | `pseudocodigo.execucao.salvarAntes` | `false` | Salva o arquivo antes de executar |
+| `pseudocodigo.testeDeMesa.limiteLinhas` | `500` | Máximo de passos na tabela do teste de mesa |
 
 Exemplo para uma turma que escreve tudo em MAIÚSCULAS e com acentos (`settings.json`):
 
@@ -175,7 +194,7 @@ Cada exemplo tem um `.entrada` (o que seria digitado, uma linha por `leia`) e um
 
 ## Desenvolvimento
 
-Requisitos: Node.js 18 ou superior.
+Requisitos: Node.js 20 ou superior (o CI usa o 24).
 
 ```bash
 npm install
@@ -188,6 +207,30 @@ npm run package        # gera o .vsix
 ```
 
 Para testar no editor, abra a pasta no VS Code e pressione **F5** ("Executar extensão"). Uma nova janela abre com a pasta `exemplos/` e a extensão carregada. A configuração "Executar extensão (web)" testa a versão para o vscode.dev.
+
+### Integração e publicação contínuas (GitHub Actions)
+
+- **CI** (`.github/workflows/ci.yml`): a cada push na `main` e a cada pull request, confere se a gramática e os snippets gerados estão em dia, roda a checagem de tipos, o lint, os testes de unidade (com cobertura no resumo da execução) e os da gramática; depois roda o teste de integração num VS Code real no Linux, Windows e macOS e gera o `.vsix` (baixável na aba **Actions**, por 30 dias).
+- **Publicação** (`.github/workflows/publicar.yml`): ao enviar uma tag de versão, roda o CI inteiro, confere se a tag é igual à versão do `package.json`, cria a Release no GitHub com o `.vsix` e as notas do `CHANGELOG.md` e publica no Visual Studio Marketplace e no Open VSX.
+- **Dependabot** (`.github/dependabot.yml`): pull requests semanais para atualizar as ações e as dependências.
+
+#### Publicar uma nova versão
+
+Configuração (uma vez só):
+
+1. **Marketplace, por Trusted Publishing (sem token):** em [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage), entre com a conta do publisher `maumneto` e crie uma política de Trusted Publishing para o GitHub Actions com: dono `maumneto`, repositório `fimse-pseudocodigo-em-pt-br`, workflow `publicar.yml` e ambiente `marketplace`. Os tokens globais (PAT) do Azure DevOps deixaram de funcionar para publicar em 1º de dezembro de 2026.
+2. **Open VSX (opcional):** em [open-vsx.org](https://open-vsx.org), entre com o GitHub, conecte a conta Eclipse e assine o Publisher Agreement no perfil; crie o namespace `maumneto` e um Access Token. Guarde o token em **Settings → Secrets and variables → Actions → New repository secret** com o nome `OVSX_PAT`. Sem ele, a publicação no Open VSX é pulada.
+3. **(Opcional)** Em **Settings → Environments**, crie o ambiente `marketplace` e marque *Required reviewers*, para aprovar cada publicação antes de ela ir ao Marketplace.
+
+A cada versão:
+
+```bash
+# 1. atualize "version" no package.json e a seção "## [x.y.z]" do CHANGELOG.md
+git commit -am "versão x.y.z"
+git tag x.y.z
+git push origin main
+git push origin x.y.z   # dispara a publicação
+```
 
 ### Organização
 
@@ -206,6 +249,8 @@ src/
 ├── runtime/                execução: analisador completo (AST), semântica,
 │                           interpretador (gerador de passos), saída, nativas
 ├── execucao/               terminal, edição da linha do leia, controlador
+├── depuracao/              teste de mesa: geração da tabela (testeDeMesa.ts),
+│                           página da tabela e painel do VS Code
 ├── commands/comandos.ts    novo algoritmo, inserir estrutura, envolver seleção
 ├── templates/estruturas.ts modelos das estruturas (snippets e comandos)
 └── docs/referencia.json    textos do hover (editáveis)

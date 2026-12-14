@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.2.0] — 2026-12-11
+
+Início do módulo de depuração e melhorias internas.
+
+### Adicionado
+- **Teste de mesa** (botão de tabela ao lado do ▶, comando *FimSe: Gerar teste de mesa*): executa o algoritmo e mostra uma tabela com cada comando executado, as variáveis que receberam valor, o resultado das condições e a saída da tela (RF27, primeira etapa).
+  - Entradas do `leia` em caixas de texto validadas pelo tipo; as da última vez vêm preenchidas em **Refazer teste**.
+  - Clique numa linha da tabela para ver o comando no editor; ↑ ↓ percorrem os passos.
+  - Copiar a tabela como Markdown ou CSV; opção de repetir os valores que não mudaram.
+  - Nesta versão: estruturas sequenciais, de decisão (`se`, `escolha`) e de repetição (`enquanto`, `para`, `repita`) com variáveis simples. Funções, procedimentos, vetores e registros recebem uma mensagem explicativa.
+- Configuração `pseudocodigo.testeDeMesa.limiteLinhas` (padrão 500).
+- Novos ícones: `fs_` para a extensão e `f_` para os arquivos `.alg` no Explorer.
+- **CI/CD no GitHub Actions:** testes e pacote a cada push e pull request (com o teste de integração no Linux, Windows e macOS); publicação automática na Release do GitHub, no Marketplace (por Trusted Publishing, sem token) e no Open VSX ao enviar uma tag de versão; Dependabot para manter as dependências em dia.
+
+### Melhorado (sem mudança de comportamento)
+- Teste de integração: usava o ID antigo da extensão (`mauriciomoreira.pseudocodigo-ptbr`) e não conferia o comando do teste de mesa.
+- Interpretador: a avaliação de expressões, que se repetia em 21 lugares, virou um único auxiliar (`avaliarDepois`).
+- `config.ts`: os dois caches por documento (análise e compilação) agora usam a mesma classe `CacheDeDocumento`.
+- `saida.ts` usa a função `normalizar` de `keywords.ts` em vez de uma cópia.
+- Funções comuns ao Executar e ao Teste de mesa (achar o documento, avisar sobre erros, ir para uma linha) saíram do controlador para `execucao/documento.ts`.
+- Testes: 170 (eram 143). O VS Code simulado dos testes ganhou caixas de texto, painéis e área de transferência, e o URI dos documentos falsos passou a ser estável.
+- Conferido antes e depois de cada mudança: a mesma saída, os mesmos erros (código, linha e mensagem) e o mesmo número de passos em 18 algoritmos, e o mesmo desempenho.
+
 ## [1.1.0] — 2026-11-29
 
 Primeira parte da execução (Parte II do documento de requisitos, v1.1).

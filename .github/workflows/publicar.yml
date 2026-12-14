@@ -1,0 +1,135 @@
+# CD do FimSe: publica uma nova versão quando uma tag como "1.2.0" chega ao GitHub.
+#
+#   1. roda todo o CI (tipos, lint, testes, integração e pacote);
+#   2. confere se a tag é igual à versão do package.json;
+#   3. cria a Release no GitHub com o .vsix e as notas do CHANGELOG;
+#   4. publica no Visual Studio Marketplace por Trusted Publishing (OIDC): sem token guardado;
+#   5. publica no Open VSX (segredo OVSX_PAT, opcional).
+#
+# Configuração (uma vez só): veja a seção "Publicar uma nova versão" do README.
+name: Publicar versão
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Release no GitHub
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: A tag confere com o package.json
+        id: versao
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSAO=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "$VERSAO" ]; then
+            echo "::error::A tag $TAG é diferente da versão do package.json ($VERSAO). Corrija a versão ou a tag."
+            exit 1
+          fi
+          echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+
+      - name: Notas da versão (do CHANGELOG.md)
+        run: |
+          # Pega o trecho entre "## [VERSÃO]" e o próximo "## [".
+          awk -v v="## [${{ steps.versao.outputs.versao }}]" '
+            index($0, v) == 1 { dentro = 1; next }
+            dentro && /^## \[/ { exit }
+            dentro { print }
+          ' CHANGELOG.md > notas.md
+          if [ ! -s notas.md ]; then
+            echo "Veja o CHANGELOG.md." > notas.md
+            echo "::warning::O CHANGELOG.md não tem a seção ## [${{ steps.versao.outputs.versao }}]."
+          fi
+
+      - name: Criar a Release com o .vsix
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: |
+          gh release create "$VERSAO" "fimse-pseudocodigo-$VERSAO.vsix" \
+            --title "FimSe $VERSAO" \
+            --notes-file notas.md \
+            --verify-tag
+
+  marketplace:
+    name: Visual Studio Marketplace
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # id-token: o GitHub emite um token OIDC que o Marketplace troca por uma credencial de 15 minutos.
+    # Exige uma política de Trusted Publishing no publisher maumneto (repositório, publicar.yml, ambiente marketplace).
+    permissions:
+      contents: read
+      id-token: write
+    # Ambiente "marketplace": precisa ser o mesmo da política no Marketplace.
+    # Em Settings → Environments dá para exigir aprovação antes de publicar.
+    environment:
+      name: marketplace
+      url: https://marketplace.visualstudio.com/items?itemName=maumneto.fimse-pseudocodigo
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+
+      - name: Publicar (Trusted Publishing)
+        env:
+          VERSAO: ${{ needs.release.outputs.versao }}
+        # --oidc existe a partir do vsce 4 (que pede Node 22 ou superior).
+        run: npx --yes @vscode/vsce@4 publish --oidc --packagePath "fimse-pseudocodigo-$VERSAO.vsix"
+
+  openvsx:
+    name: Open VSX
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+
+      - name: Publicar (se o segredo OVSX_PAT existir)
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          VERSAO: ${{ needs.release.outputs.versao }}
+        run: |
+          if [ -z "$OVSX_PAT" ]; then
+            echo "::notice::Sem o segredo OVSX_PAT: a publicação no Open VSX foi pulada."
+            exit 0
+          fi
+          npx --yes ovsx@1 publish "fimse-pseudocodigo-$VERSAO.vsix" -p "$OVSX_PAT"

@@ -4,10 +4,11 @@
  * trata leia/escreva e mostra erros de execução no terminal e no editor.
  */
 import * as vscode from 'vscode';
-import { ID_LINGUAGEM, compilacaoDe, lerConfiguracao, lerConfiguracaoExecucao } from '../config';
+import { compilacaoDe, lerConfiguracao, lerConfiguracaoExecucao } from '../config';
 import { Programa } from '../runtime/ast';
 import { ErroExecucao } from '../runtime/erros';
 import { Execucao, Interpretador } from '../runtime/interpretador';
+import { documentoAlvo, irParaLinha, mostrarImpedimentos } from './documento';
 import { COR, TerminalExecucao } from './terminal';
 
 const FATIA_MS = 15;
@@ -61,7 +62,7 @@ export class ControladorExecucao implements vscode.Disposable {
 
   // ------------------------------------------------------------ executar
   async executar(uri?: vscode.Uri): Promise<void> {
-    const doc = await this.documentoAlvo(uri);
+    const doc = await documentoAlvo(uri);
     if (!doc) {
       void vscode.window.showWarningMessage('Abra um arquivo de pseudocódigo (.alg) para executar.');
       return;
@@ -81,34 +82,13 @@ export class ControladorExecucao implements vscode.Disposable {
 
     const comp = compilacaoDe(doc);
     if (comp.impedimentos.length) {
-      this.mostrarImpedimentos(comp.impedimentos);
+      mostrarImpedimentos(comp.impedimentos);
       return;
     }
 
     this.diagnosticos.clear();
     this.limparDecoracao();
     this.iniciar(doc, comp.programa);
-  }
-
-  private async documentoAlvo(uri?: vscode.Uri): Promise<vscode.TextDocument | undefined> {
-    if (uri instanceof vscode.Uri) {
-      const aberto = vscode.workspace.textDocuments.find((d) => d.uri.toString() === uri.toString());
-      return aberto ?? (await vscode.workspace.openTextDocument(uri));
-    }
-    const ed = vscode.window.activeTextEditor;
-    if (ed?.document.languageId === ID_LINGUAGEM) return ed.document;
-    return vscode.window.visibleTextEditors.find((e) => e.document.languageId === ID_LINGUAGEM)?.document;
-  }
-
-  private mostrarImpedimentos(impedimentos: { mensagem: string; inicio: { linha: number } }[]): void {
-    const primeiro = impedimentos[0];
-    const qtd = impedimentos.length;
-    const msg =
-      `O algoritmo tem ${qtd} erro(s). Corrija antes de executar.` +
-      ` Linha ${primeiro.inicio.linha + 1}: ${primeiro.mensagem}`;
-    void vscode.window.showErrorMessage(msg, 'Ver problemas').then((r) => {
-      if (r) void vscode.commands.executeCommand('workbench.actions.view.problems');
-    });
   }
 
   private garantirTerminal(nome: string): TerminalExecucao {
@@ -299,11 +279,7 @@ export class ControladorExecucao implements vscode.Disposable {
   }
 
   private async abrirLinha(linha: number): Promise<void> {
-    if (!this.uriUltima) return;
-    const doc = await vscode.workspace.openTextDocument(this.uriUltima);
-    const l = Math.min(Math.max(0, linha), doc.lineCount - 1);
-    const pos = new vscode.Position(l, doc.lineAt(l).firstNonWhitespaceCharacterIndex);
-    await vscode.window.showTextDocument(doc, { selection: new vscode.Range(pos, pos) });
+    if (this.uriUltima) await irParaLinha(this.uriUltima, linha);
   }
 
   dispose(): void {

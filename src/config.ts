@@ -32,34 +32,61 @@ export function lerConfiguracao(recurso?: vscode.Uri): Configuracao {
 }
 
 /**
- * Cache de análises por documento + versão + configuração,
- * para que todos os providers reaproveitem a mesma análise.
+ * Cache por documento: guarda o último resultado de cada URI, válido enquanto
+ * a versão do documento e a chave de configuração forem as mesmas. Assim todos
+ * os providers reaproveitam a mesma análise do mesmo texto.
  */
-const cache = new Map<string, { versao: number; chave: string; analise: Analise }>();
+class CacheDeDocumento<T> {
+  private readonly itens = new Map<string, { versao: number; chave: string; valor: T }>();
+
+  obter(doc: vscode.TextDocument, chave: string, calcular: () => T): T {
+    const uri = doc.uri.toString();
+    const atual = this.itens.get(uri);
+    if (atual && atual.versao === doc.version && atual.chave === chave) return atual.valor;
+    const valor = calcular();
+    this.itens.set(uri, { versao: doc.version, chave, valor });
+    return valor;
+  }
+
+  esquecer(doc: vscode.TextDocument): void {
+    this.itens.delete(doc.uri.toString());
+  }
+
+  limpar(): void {
+    this.itens.clear();
+  }
+}
+
+const cacheAnalise = new CacheDeDocumento<Analise>();
+const cacheCompilacao = new CacheDeDocumento<Compilacao>();
 
 export function analiseDe(doc: vscode.TextDocument): Analise {
   const cfg = lerConfiguracao(doc.uri);
-  const chave = `${cfg.dialeto}|${cfg.decimal}|${cfg.verificarNaoDeclaradas}`;
-  const uri = doc.uri.toString();
-  const atual = cache.get(uri);
-  if (atual && atual.versao === doc.version && atual.chave === chave) return atual.analise;
-  const analise = analisar(doc.getText(), {
-    dialeto: cfg.dialeto,
-    decimal: cfg.decimal,
-    verificarNaoDeclaradas: cfg.verificarNaoDeclaradas,
-  });
-  cache.set(uri, { versao: doc.version, chave, analise });
-  return analise;
+  return cacheAnalise.obter(doc, `${cfg.dialeto}|${cfg.decimal}|${cfg.verificarNaoDeclaradas}`, () =>
+    analisar(doc.getText(), {
+      dialeto: cfg.dialeto,
+      decimal: cfg.decimal,
+      verificarNaoDeclaradas: cfg.verificarNaoDeclaradas,
+    }),
+  );
+}
+
+/** Compilação completa (analisador + semântica), em cache por documento e versão. */
+export function compilacaoDe(doc: vscode.TextDocument): Compilacao {
+  const cfg = lerConfiguracao(doc.uri);
+  return cacheCompilacao.obter(doc, `${cfg.dialeto}|${cfg.decimal}`, () =>
+    compilar(doc.getText(), { dialeto: cfg.dialeto, decimal: cfg.decimal }),
+  );
 }
 
 export function esquecerDocumento(doc: vscode.TextDocument): void {
-  cache.delete(doc.uri.toString());
-  cacheCompilacao.delete(doc.uri.toString());
+  cacheAnalise.esquecer(doc);
+  cacheCompilacao.esquecer(doc);
 }
 
 export function limparCache(): void {
-  cache.clear();
-  cacheCompilacao.clear();
+  cacheAnalise.limpar();
+  cacheCompilacao.limpar();
 }
 
 /** Unidade de recuo do editor (espaços ou tab). */
@@ -91,18 +118,4 @@ export function lerConfiguracaoExecucao(recurso?: vscode.Uri): ConfiguracaoExecu
     limiteRecursao: Math.max(1, c.get<number>('limiteRecursao', 1000)),
     salvarAntes: c.get<boolean>('salvarAntes', false),
   };
-}
-
-const cacheCompilacao = new Map<string, { versao: number; chave: string; comp: Compilacao }>();
-
-/** Compilação completa (analisador + semântica), em cache por documento e versão. */
-export function compilacaoDe(doc: vscode.TextDocument): Compilacao {
-  const cfg = lerConfiguracao(doc.uri);
-  const chave = `${cfg.dialeto}|${cfg.decimal}`;
-  const uri = doc.uri.toString();
-  const atual = cacheCompilacao.get(uri);
-  if (atual && atual.versao === doc.version && atual.chave === chave) return atual.comp;
-  const comp = compilar(doc.getText(), { dialeto: cfg.dialeto, decimal: cfg.decimal });
-  cacheCompilacao.set(uri, { versao: doc.version, chave, comp });
-  return comp;
 }

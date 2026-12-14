@@ -6,7 +6,8 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 
-const ID = 'mauriciomoreira.pseudocodigo-ptbr';
+// publisher.name do package.json
+const ID = 'maumneto.fimse-pseudocodigo';
 
 async function abrir(conteudo: string): Promise<vscode.TextDocument> {
   const doc = await vscode.workspace.openTextDocument({ language: 'pseudocodigo', content: conteudo });
@@ -37,7 +38,7 @@ describe('extensão no VS Code', () => {
 
   it('registra os comandos', async () => {
     const todos = await vscode.commands.getCommands(true);
-    for (const c of ['novoAlgoritmo', 'inserirEstrutura', 'envolverCom', 'formatar', 'executar', 'parar']) {
+    for (const c of ['novoAlgoritmo', 'inserirEstrutura', 'envolverCom', 'formatar', 'executar', 'parar', 'testeDeMesa']) {
       assert.ok(todos.includes(`pseudocodigo.${c}`), c);
     }
   });

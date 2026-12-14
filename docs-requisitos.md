@@ -1,9 +1,9 @@
 # Especificação de Requisitos — FimSe: Pseudocódigo em Português (extensão VS Code)
 
-> **Versão do documento:** 2.2
-> **Data:** 29/11/2026
+> **Versão do documento:** 2.3
+> **Data:** 11/12/2026
 > **Autor:** Maurício Moreira Neto
-> **Status:** Parte I (edição, RF01–RF13) implementada · Parte II: v1.1 (execução) implementada; v1.2, v1.3 e v2.0 a fazer
+> **Status:** Parte I (edição, RF01–RF13) implementada · Parte II: v1.1 (execução) e v1.2 (teste de mesa, etapa 1 do RF27) implementadas; depurador (v1.3) a fazer
 
 ### Histórico de versões
 
@@ -13,6 +13,7 @@
 | 2.0 | 28/11/2026 | Nome FimSe; nova **Parte II — Execução e depuração**: semântica de execução (§2.10), RF16–RF28, RNF11–RNF15, arquitetura do interpretador (§5.4), testes de execução (§6.3), roadmap e questões em aberto atualizados |
 | 2.1 | 29/11/2026 | Revisão para início da v1.1: `inteiro ← real` decidido (erro EXE03); formato padrão de `real` no `escreva`; gramática completada (parâmetros, `caso`, `const`/`tipo`, formato `x:5:2`, chamadas sem parênteses, limites de vetor com constantes); execução exige declarações (inclusive no dialeto `livre`); limite de inteiros (EXE11); novos códigos PSC016, PSC017 e EXE12; regras para `mod` com negativos, comparação de textos, `leia` em texto e `aleatorio`; `on`/`off` só como palavras de contexto; PSC010 e dialetos documentados; §5.2 e §5.5 atualizadas com o que foi implementado; questões em aberto sincronizadas |
 | 2.2 | 29/11/2026 | Conferido no VisuAlg: `^` entre inteiros dá `inteiro`; `-2 ^ 2` = `-4` (gramática ajustada: o menos unário fica abaixo da potência); comparação de textos diferencia maiúsculas de minúsculas |
+| 2.3 | 11/12/2026 | RF27 (teste de mesa) antecipado para a v1.2 e dividido em etapas; etapa 1 especificada e implementada (estruturas básicas, painel com tabela, entradas validadas, cópia em Markdown/CSV); nova configuração `pseudocodigo.testeDeMesa.limiteLinhas`; novos ícones (RF01); pasta `src/depuracao/` na §5.4; roadmap atualizado |
 
 ---
 
@@ -238,8 +239,6 @@ Regras que o interpretador deve seguir. A referência é o **VisuAlg 3.0**. Os i
 
 **Operadores**
 
-| Operação         | Regra                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Operação | Regra |
 |---|---|
 | `+ - *` | `inteiro` com `inteiro` dá `inteiro` (com o limite de 2⁵³ − 1, senão EXE11); se um dos lados é `real`, o resultado é `real` |
@@ -719,12 +718,32 @@ Integração com o depurador do VS Code pelo **Debug Adapter Protocol**, com o a
 
 As palavras novas (`pausa`, `timer`, `on`, `off`) entram na gramática, no realce e na documentação do hover **como palavras de contexto**: só têm significado especial nas posições da §2.9 (`pausa` sozinho na linha, `on`/`off` logo depois de `aleatorio` ou `timer`). Em qualquer outro lugar são identificadores comuns, e o realce também segue essa regra.
 
-### RF27 — Teste de mesa automático (F)
+### RF27 — Teste de mesa automático (M na v1.2, em etapas)
 
-Comando **FimSe: Gerar teste de mesa**: executa o algoritmo (pedindo as entradas ou usando as da última execução) e gera uma tabela com uma linha por comando executado e uma coluna por variável, mostrando só os valores que mudaram.
+Comando **FimSe: Gerar teste de mesa** (botão de tabela ao lado do ▶, Paleta de Comandos e submenu do editor): executa o algoritmo com o mesmo interpretador do RF17 e gera a tabela que o aluno faria no papel. É a primeira etapa do módulo de depuração.
 
-- Saída numa aba do editor (Markdown) e opção de copiar como CSV, para usar em listas de exercício e provas.
-- Limite configurável de linhas na tabela (padrão 500).
+**Etapa 1 — estruturas básicas (v1.2, implementada)**
+
+- **Escopo:** estruturas sequenciais (atribuição, `leia`, `escreva`), de decisão (`se`, `escolha`) e de repetição (`enquanto`, `para`, `repita`) com variáveis simples (`inteiro`, `real`, `caractere`, `logico`) e constantes. Se o algoritmo tiver funções, procedimentos, vetores ou registros, o comando não executa e explica o que ainda não é aceito, citando o nome e a linha.
+- **Entradas:** cada `leia` abre uma caixa de texto validada com as regras do RF19 (o valor inválido não é aceito e a mensagem aparece na própria caixa). As entradas da última vez, por documento, vêm preenchidas. Esc cancela o teste.
+- **Tabela** (painel ao lado do editor, nas cores do tema): uma linha por comando executado, com as colunas Passo, Linha, Instrução, uma por variável (com o tipo), Condição e Tela; antes da primeira, a linha "valores iniciais".
+  - A célula da variável aparece em destaque no passo em que ela recebe valor por atribuição ou `leia`, **mesmo que o valor não mude**; nos demais passos fica vazia (opção "Repetir os valores que não mudaram").
+  - Condição: `se`, `enquanto` e `ate` mostram a condição e o resultado por extenso (`media >= 7 → verdadeiro`); o `para` mostra o teste do contador (`i <= 5: 3 <= 5 → verdadeiro`), com a mudança do contador na linha do `para`; o `escolha` mostra o caso escolhido, `outrocaso` ou "nenhum caso".
+  - Tela: o que o `escreva` mostrou naquele passo, e o valor digitado (⌨) nos passos de `leia`.
+  - Clicar numa linha (ou percorrer com ↑ ↓) leva ao comando no editor, com a linha destacada.
+- **Fim:** "Fim do algoritmo em N passo(s)"; erro de execução com linha e mensagem (RF21); ou aviso de que a tabela parou no limite (`pseudocodigo.testeDeMesa.limiteLinhas`, padrão 500), indicando possível laço infinito.
+- **Exportar:** Copiar como Markdown e Copiar como CSV (separador `;`), respeitando a opção de repetir valores.
+
+**Critérios de aceitação (etapa 1)**
+- `01-media.alg` com as entradas 7.5 e 9 gera 8 passos, com `media = 8.25` no passo 5 e `media >= 7 → verdadeiro` no passo 7.
+- `03-fibonacci.alg` com 5 gera 31 passos; em MAIÚSCULAS, a mesma tabela.
+- `02-fatorial.alg` mostra a mensagem citando a função `fatorial` (linha 6) e não abre o painel.
+- `enquanto verdadeiro faca` para no limite de linhas com o aviso.
+
+**Próximas etapas (a fazer)**
+- Etapa 2: vetores e matrizes (uma coluna por vetor, com o elemento alterado em destaque) e registros.
+- Etapa 3: funções e procedimentos (colunas por chamada, pilha de chamadas, parâmetros por valor e por referência).
+- Abrir a tabela como documento Markdown numa aba do editor.
 
 ### RF28 — Configurações da execução (M)
 
@@ -738,6 +757,7 @@ Acrescentar ao RF12:
 | `pseudocodigo.execucao.limiteRecursao` | number | `1000` | Máximo de chamadas aninhadas |
 | `pseudocodigo.execucao.intervaloMs` | number | `0` | Intervalo entre comandos na execução animada |
 | `pseudocodigo.execucao.salvarAntes` | boolean | `false` | Salva o arquivo antes de executar |
+| `pseudocodigo.testeDeMesa.limiteLinhas` | number | `500` | Máximo de passos na tabela do teste de mesa (RF27) |
 
 ---
 
@@ -783,7 +803,7 @@ fimse-pseudocodigo/
 ├── esbuild.mjs                          # bundle para desktop (Node) e web
 ├── syntaxes/pseudocodigo.tmLanguage.json   # GERADO por scripts/gerar-artefatos.ts
 ├── snippets/pseudocodigo.json              # GERADO por scripts/gerar-artefatos.ts
-├── icons/                               # icone.png (128×128) e ícones de arquivo (SVG)
+├── icons/                               # icone.svg e icone.png (256×256, "fs_") da extensão; icone-simples.svg ("f_") para os arquivos
 ├── exemplos/                            # 10 algoritmos clássicos
 ├── scripts/gerar-artefatos.ts           # gera gramática e snippets a partir das listas
 ├── src/
@@ -880,6 +900,10 @@ src/
 │   ├── terminal.ts         # Pseudoterminal: leia/escreva, edição da linha, Ctrl+C
 │   ├── links.ts            # TerminalLinkProvider ("linha 12")
 │   └── decoracoes.ts       # destaque da linha com erro / linha atual
+├── depuracao/              # implementado na v1.2
+│   ├── testeDeMesa.ts      # geração da tabela e exportação (sem API do VS Code)
+│   ├── htmlTesteDeMesa.ts  # página da tabela (webview)
+│   └── painelTesteDeMesa.ts # comando, entradas e painel
 └── depurador/
     ├── adaptador.ts        # DebugAdapter inline (DAP)
     └── configuracao.ts     # configuração dinâmica (F5 sem launch.json)
@@ -903,7 +927,7 @@ src/
       "extensions": [".alg", ".pseudo", ".por", ".psc"],
       "firstLine": "^\\s*[Aa][Ll][Gg][Oo][Rr][Ii][Tt][Mm][Oo]\\b",
       "configuration": "./language-configuration.json",
-      "icon": { "light": "./icons/arquivo-claro.svg", "dark": "./icons/arquivo-escuro.svg" }
+      "icon": { "light": "./icons/icone-simples.svg", "dark": "./icons/icone-simples.svg" }
     }],
     "grammars": [{
       "language": "pseudocodigo",
@@ -1047,9 +1071,10 @@ O teste executa o `.alg` com o `.entrada` e compara a saída, caractere por cara
 | **v0.5** | Diagnósticos + quick fixes, Outline, hover | RF08, RF09, RF11 | ✅ Concluída |
 | **v1.0** | Formatador, autocompletar contextual, versão web, publicação | RF10, RF13, RNF01, RNF10 | ✅ Implementada (falta publicar) |
 | **v1.1 — Executar** | Analisador completo, interpretador, terminal com `leia`/`escreva`, botões Executar e Parar, `limpatela` | RF16–RF20, RF22, RF26 (`limpatela`), RF28, RNF11, RNF12 | ✅ Implementada (também adiantou os erros EXE01–EXE12, o destaque da linha, o limite de passos e o `pausa`) |
-| **v1.2 — Erros e compatibilidade** | Revisão das mensagens de erro com alunos, testes de referência com saídas do VisuAlg | RF21, RF23, RNF13–RNF15 | Parcial: erros, limite de passos e cobertura prontos; falta trocar os `.saida` pelos do VisuAlg |
-| **v1.3 — Depurador** | Pontos de parada, passo a passo, painel de variáveis e pilha, comando `pausa` | RF24, RF26 (`pausa`) | A fazer |
-| **v2.0 — Extras** | Execução animada, `aleatorio`, `timer`, teste de mesa, tokens semânticos, exportação HTML/LaTeX | RF14, RF15, RF25, RF26, RF27 | Futuro |
+| **v1.2 — Teste de mesa e qualidade** | Teste de mesa para estruturas básicas (etapa 1 do RF27), novos ícones, melhorias internas sem mudança de comportamento | RF27 (etapa 1), RF01 | ✅ Implementada |
+| **v1.2.x — Erros e compatibilidade** | Revisão das mensagens de erro com alunos, testes de referência com saídas do VisuAlg | RF21, RF23, RNF13–RNF15 | Parcial: erros, limite de passos e cobertura prontos; falta trocar os `.saida` pelos do VisuAlg |
+| **v1.3 — Depurador** | Teste de mesa com vetores, registros e sub-rotinas (etapas 2 e 3 do RF27); pontos de parada, passo a passo, painel de variáveis e pilha, comando `pausa` | RF24, RF26 (`pausa`), RF27 | A fazer |
+| **v2.0 — Extras** | Execução animada, `aleatorio`, `timer`, tokens semânticos, exportação HTML/LaTeX | RF14, RF15, RF25, RF26 | Futuro |
 | **Futuro** | Fluxograma gerado a partir do código | — | Ideia |
 
 ---

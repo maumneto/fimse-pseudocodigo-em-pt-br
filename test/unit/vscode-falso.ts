@@ -111,6 +111,13 @@ export const registro = {
   comandos: [] as unknown[][],
   diagnosticos: new Map<string, unknown[]>(),
   decoracoes: [] as unknown[],
+  mensagensInfo: [] as string[],
+  /** Respostas das próximas caixas de texto (undefined = Esc). */
+  respostasInputBox: [] as (string | undefined)[],
+  inputBoxes: [] as { title?: string; prompt?: string; value?: string; validateInput?: (t: string) => unknown }[],
+  paineis: [] as { titulo: string; webview: { html: string; cspSource: string; enviar(m: unknown): Promise<void> }; revelado: number }[],
+  areaDeTransferencia: '',
+  documentosMostrados: [] as { uri: unknown; selection?: Range }[],
 };
 
 const nada = () => ({ dispose() {} });
@@ -126,6 +133,14 @@ const api = {
     constructor(public id: string) {}
   },
   OverviewRulerLane: { Left: 1, Center: 2, Right: 4, Full: 7 },
+  ViewColumn: { Active: -1, Beside: -2, One: 1, Two: 2 },
+  env: {
+    clipboard: {
+      writeText: async (t: string) => {
+        registro.areaDeTransferencia = t;
+      },
+    },
+  },
   commands: {
     executeCommand: async (...args: unknown[]) => {
       registro.comandos.push(args);
@@ -198,6 +213,8 @@ const api = {
   workspace: {
     textDocuments: [] as unknown[],
     onDidChangeTextDocument: nada,
+    openTextDocument: async (uri: { toString(): string }) =>
+      (api.workspace.textDocuments as { uri: { toString(): string } }[]).find((d) => d.uri.toString() === uri.toString()),
     getConfiguration: (secao: string) => ({
       get: <T>(chave: string, padrao: T): T => {
         const k = `${secao}.${chave}`;
@@ -224,6 +241,52 @@ const api = {
       registro.mensagensAviso.push(m);
       return undefined;
     },
+    showInformationMessage: async (m: string) => {
+      registro.mensagensInfo.push(m);
+      return undefined;
+    },
+    showInputBox: async (op: (typeof registro.inputBoxes)[number]) => {
+      registro.inputBoxes.push(op);
+      return registro.respostasInputBox.shift();
+    },
+    showTextDocument: async (doc: { uri: unknown }, op?: { selection?: Range }) => {
+      registro.documentosMostrados.push({ uri: doc.uri, selection: op?.selection });
+      return { document: doc, setDecorations() {} };
+    },
+    createWebviewPanel: (_id: string, titulo: string) => {
+      let receber: (m: unknown) => unknown = () => undefined;
+      let aoFechar = () => {};
+      const painel = {
+        titulo,
+        revelado: 0,
+        set title(t: string) {
+          painel.titulo = t;
+        },
+        webview: {
+          html: '',
+          cspSource: 'vscode-falso:',
+          onDidReceiveMessage: (f: (m: unknown) => unknown) => {
+            receber = f;
+            return { dispose() {} };
+          },
+          enviar: async (m: unknown) => {
+            await receber(m);
+          },
+        },
+        onDidDispose: (f: () => void) => {
+          aoFechar = f;
+          return { dispose() {} };
+        },
+        reveal() {
+          painel.revelado++;
+        },
+        dispose() {
+          aoFechar();
+        },
+      };
+      registro.paineis.push(painel);
+      return painel;
+    },
   },
 };
 
@@ -238,7 +301,8 @@ let versao = 0;
 /** Documento falso com a mesma interface usada pelos providers. */
 export function documento(texto: string): any {
   const linhas = texto.split(/\r\n|\n/);
-  const uri = { toString: () => `falso://doc${++versao}`, fsPath: '' };
+  const id = ++versao;
+  const uri = { toString: () => `falso://doc${id}`, fsPath: '' };
   return {
     uri,
     version: 1,

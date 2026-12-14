@@ -24,6 +24,21 @@ export interface OpcoesExecucao {
   decimal?: 'ponto' | 'virgula';
   /** Semente do gerador de números aleatórios (RNF14). */
   semente?: number;
+  /** Recebe o resultado de cada decisão (usado pelo teste de mesa). */
+  observador?: ObservadorDecisoes;
+}
+
+/**
+ * Avisado sempre que uma estrutura de decisão ou repetição avalia sua condição.
+ * `linha` é a do comando (base 0); para o `repita`, a linha do `ate`.
+ */
+export interface ObservadorDecisoes {
+  /** `se`, `enquanto`, `repita…ate`. */
+  condicao(linha: number, valor: boolean): void;
+  /** Teste do `para`: `contador <= fim` (ou `>=` com passo negativo). */
+  para(linha: number, contador: string, valorContador: number, operador: '<=' | '>=', fim: number, continua: boolean): void;
+  /** `escolha`: texto do caso escolhido ou `undefined` quando nenhum caso casou. */
+  escolha(linha: number, caso: string | undefined): void;
 }
 
 export type Evento =
@@ -140,6 +155,11 @@ export class Interpretador {
     return this.passos;
   }
 
+  /** Valores atuais das variáveis globais, na ordem de `prog.globais` (só leitura). */
+  get valoresGlobais(): readonly unknown[] {
+    return this.globais;
+  }
+
   /**
    * Executa o programa. Os métodos internos não usam `yield*` entre si: pedem a
    * execução de um sub-gerador com `yield new Sub(...)`, e este laço mantém a
@@ -218,17 +238,23 @@ export class Interpretador {
   private *comando(c: Cmd, q: Quadro): Gen<number> {
     switch (c.k) {
       case 'atrib': {
-        const v = (c.e.puro ? this.aval(c.e, q) : ((yield new Sub(this.avalG(c.e, q))) as unknown));
+        const v = c.e.puro ? this.aval(c.e, q) : yield this.avaliarDepois(c.e, q);
         this.verificarInteiro(c.alvo.tipo, c.e, v, () => `a variável inteira \`${nomeAlvo(c.alvo)}\``);
         const ref = ((yield new Sub(this.ref(c.alvo, q))) as Ref);
         (ref.obj as Record<string | number, unknown>)[ref.chave] = v;
         return NORMAL;
       }
-      case 'se':
-        if ((c.cond.puro ? this.aval(c.cond, q) : ((yield new Sub(this.avalG(c.cond, q))) as unknown))) return ((yield new Sub(this.bloco(c.entao, q))) as number);
+      case 'se': {
+        const cond = c.cond.puro ? this.aval(c.cond, q) : yield this.avaliarDepois(c.cond, q);
+        this.opcoes.observador?.condicao(c.pos.linha, !!cond);
+        if (cond) return (yield new Sub(this.bloco(c.entao, q))) as number;
         return c.senao ? ((yield new Sub(this.bloco(c.senao, q))) as number) : NORMAL;
+      }
       case 'enquanto':
-        while ((c.cond.puro ? this.aval(c.cond, q) : ((yield new Sub(this.avalG(c.cond, q))) as unknown))) {
+        for (;;) {
+          const cond = c.cond.puro ? this.aval(c.cond, q) : yield this.avaliarDepois(c.cond, q);
+          this.opcoes.observador?.condicao(c.pos.linha, !!cond);
+          if (!cond) break;
           this.contar(c.pos.linha);
           const r = ((yield new Sub(this.bloco(c.corpo, q))) as number);
           if (r === INTERROMPA) break;
@@ -247,45 +273,50 @@ export class Interpretador {
           yield this.evPasso;
           let fim: unknown;
           try {
-            fim = (c.cond.puro ? this.aval(c.cond, q) : ((yield new Sub(this.avalG(c.cond, q))) as unknown));
+            fim = c.cond.puro ? this.aval(c.cond, q) : yield this.avaliarDepois(c.cond, q);
           } catch (e) {
             if (e instanceof ErroExecucao && e.linha === undefined) e.linha = c.posAte.linha;
             throw e;
           }
+          this.opcoes.observador?.condicao(c.posAte.linha, !!fim);
           if (fim) break;
         }
         return NORMAL;
       case 'para':
         return ((yield new Sub(this.para(c, q))) as number);
       case 'escolha': {
-        const x = (c.e.puro ? this.aval(c.e, q) : ((yield new Sub(this.avalG(c.e, q))) as unknown));
+        const x = c.e.puro ? this.aval(c.e, q) : yield this.avaliarDepois(c.e, q);
         for (const caso of c.casos) {
           for (const v of caso.valores) {
-            const de = (v.de.puro ? this.aval(v.de, q) : ((yield new Sub(this.avalG(v.de, q))) as unknown));
+            const de = v.de.puro ? this.aval(v.de, q) : yield this.avaliarDepois(v.de, q);
             let casou: boolean;
             if (v.ate) {
-              const ate = (v.ate.puro ? this.aval(v.ate, q) : ((yield new Sub(this.avalG(v.ate, q))) as unknown));
+              const ate = v.ate.puro ? this.aval(v.ate, q) : yield this.avaliarDepois(v.ate, q);
               casou = (x as number) >= (de as number) && (x as number) <= (ate as number);
             } else casou = x === de;
-            if (casou) return ((yield new Sub(this.bloco(caso.corpo, q))) as number);
+            if (casou) {
+              this.opcoes.observador?.escolha(c.pos.linha, `caso ${formatarValor(x, (c.e.tipo?.k ?? 'caractere') as TipoBasico)}`);
+              return (yield new Sub(this.bloco(caso.corpo, q))) as number;
+            }
           }
         }
+        this.opcoes.observador?.escolha(c.pos.linha, c.outro ? 'outrocaso' : undefined);
         return c.outro ? ((yield new Sub(this.bloco(c.outro, q))) as number) : NORMAL;
       }
       case 'chamada':
         if (c.rotina) ((yield new Sub(this.chamar(c.rotina, c.args, q))) as unknown);
         else if (c.nativa) {
           const args: unknown[] = [];
-          for (const a of c.args) args.push((a.puro ? this.aval(a, q) : ((yield new Sub(this.avalG(a, q))) as unknown)));
+          for (const a of c.args) args.push(a.puro ? this.aval(a, q) : yield this.avaliarDepois(a, q));
           NATIVAS[c.norm].fn(args, this.ctx);
         }
         return NORMAL;
       case 'escreva': {
         let texto = '';
         for (const a of c.args) {
-          const v = (a.e.puro ? this.aval(a.e, q) : ((yield new Sub(this.avalG(a.e, q))) as unknown));
-          const largura = a.largura ? (((a.largura.puro ? this.aval(a.largura, q) : ((yield new Sub(this.avalG(a.largura, q))) as unknown))) as number) : undefined;
-          const decimais = a.decimais ? (((a.decimais.puro ? this.aval(a.decimais, q) : ((yield new Sub(this.avalG(a.decimais, q))) as unknown))) as number) : undefined;
+          const v = a.e.puro ? this.aval(a.e, q) : yield this.avaliarDepois(a.e, q);
+          const largura = a.largura ? ((a.largura.puro ? this.aval(a.largura, q) : yield this.avaliarDepois(a.largura, q)) as number) : undefined;
+          const decimais = a.decimais ? ((a.decimais.puro ? this.aval(a.decimais, q) : yield this.avaliarDepois(a.decimais, q)) as number) : undefined;
           texto += formatarValor(v, (a.e.tipo?.k ?? 'caractere') as TipoBasico, largura, decimais);
         }
         if (c.novaLinha) texto += '\n';
@@ -312,7 +343,7 @@ export class Interpretador {
         return NORMAL;
       case 'retorne': {
         const r = q.rotina!;
-        const v = c.e ? (c.e.puro ? this.aval(c.e, q) : ((yield new Sub(this.avalG(c.e, q))) as unknown)) : undefined;
+        const v = c.e ? (c.e.puro ? this.aval(c.e, q) : yield this.avaliarDepois(c.e, q)) : undefined;
         if (c.e) this.verificarInteiro(r.retorno, c.e, v, () => `o retorno inteiro da função \`${r.nome}\``);
         q.retorno = v;
         return RETORNE;
@@ -332,15 +363,19 @@ export class Interpretador {
   }
 
   private *para(c: Extract<Cmd, { k: 'para' }>, q: Quadro): Gen<number> {
-    const ini = ((c.de.puro ? this.aval(c.de, q) : ((yield new Sub(this.avalG(c.de, q))) as unknown))) as number;
-    const fim = ((c.ate.puro ? this.aval(c.ate, q) : ((yield new Sub(this.avalG(c.ate, q))) as unknown))) as number;
-    const passo = c.passo ? (((c.passo.puro ? this.aval(c.passo, q) : ((yield new Sub(this.avalG(c.passo, q))) as unknown))) as number) : 1;
+    const ini = (c.de.puro ? this.aval(c.de, q) : yield this.avaliarDepois(c.de, q)) as number;
+    const fim = (c.ate.puro ? this.aval(c.ate, q) : yield this.avaliarDepois(c.ate, q)) as number;
+    const passo = c.passo ? ((c.passo.puro ? this.aval(c.passo, q) : yield this.avaliarDepois(c.passo, q)) as number) : 1;
     if (passo === 0) erro('EXE09', "O 'passo' do 'para' não pode ser 0: o laço nunca terminaria.");
     const ref = ((yield new Sub(this.ref(c.v, q))) as Ref);
     const mem = ref.obj as Record<string | number, unknown>;
     let atual = ini;
     mem[ref.chave] = atual;
-    while (passo > 0 ? atual <= fim : atual >= fim) {
+    const obs = this.opcoes.observador;
+    for (;;) {
+      const continua = passo > 0 ? atual <= fim : atual >= fim;
+      obs?.para(c.pos.linha, c.v.nome, atual, passo > 0 ? '<=' : '>=', fim, continua);
+      if (!continua) break;
       this.contar(c.pos.linha);
       const r = ((yield new Sub(this.bloco(c.corpo, q))) as number);
       if (r === INTERROMPA) break;
@@ -352,10 +387,12 @@ export class Interpretador {
           c.pos.linha,
         );
       }
-      atual = this.inteiro(atual + passo, () => `o contador \`${c.v.nome}\``);
-      mem[ref.chave] = atual;
+      // O passo vem antes do incremento: assim, no teste de mesa, a mudança
+      // do contador aparece na linha do `para`, e não no último comando do corpo.
       this.evPasso.linha = c.pos.linha;
       yield this.evPasso;
+      atual = this.inteiro(atual + passo, () => `o contador \`${c.v.nome}\``);
+      mem[ref.chave] = atual;
     }
     return NORMAL;
   }
@@ -384,7 +421,7 @@ export class Interpretador {
       if (p.ref) {
         slots[i] = ((yield new Sub(this.ref(a as unknown as Alvo, q))) as Ref);
       } else {
-        const v = (a.puro ? this.aval(a, q) : ((yield new Sub(this.avalG(a, q))) as unknown));
+        const v = a.puro ? this.aval(a, q) : yield this.avaliarDepois(a, q);
         this.verificarInteiro(p.tipo, a, v, () => `o parâmetro inteiro \`${p.nome}\` de '${r.nome}'`);
         slots[i] = clonar(v);
       }
@@ -447,7 +484,7 @@ export class Interpretador {
         continue;
       }
       const vals: unknown[] = [];
-      for (const e of ac.exprs) vals.push((e.puro ? this.aval(e, q) : ((yield new Sub(this.avalG(e, q))) as unknown)));
+      for (const e of ac.exprs) vals.push(e.puro ? this.aval(e, q) : yield this.avaliarDepois(e, q));
       res.push(vals);
     }
     return res;
@@ -525,6 +562,15 @@ export class Interpretador {
     }
   }
 
+  /**
+   * Expressão que chama funções do usuário: pede ao laço de `executar()` que rode
+   * `avalG` como sub-gerador. Uso: `e.puro ? this.aval(e, q) : yield this.avaliarDepois(e, q)`.
+   * As expressões puras (a grande maioria) continuam sem criar gerador nenhum.
+   */
+  private avaliarDepois(e: Expr, q: Quadro): Sub {
+    return new Sub(this.avalG(e, q));
+  }
+
   private *avalG(e: Expr, q: Quadro): Gen<unknown> {
     if (e.puro) return this.aval(e, q);
     switch (e.k) {
@@ -536,14 +582,14 @@ export class Interpretador {
       case 'chamada': {
         if (e.rotina) return ((yield new Sub(this.chamar(e.rotina, e.args, q))) as unknown);
         const args: unknown[] = [];
-        for (const a of e.args) args.push((a.puro ? this.aval(a, q) : ((yield new Sub(this.avalG(a, q))) as unknown)));
+        for (const a of e.args) args.push(a.puro ? this.aval(a, q) : yield this.avaliarDepois(a, q));
         return NATIVAS[e.norm].fn(args, this.ctx);
       }
       case 'un':
-        return this.unario(e.op, (e.e.puro ? this.aval(e.e, q) : ((yield new Sub(this.avalG(e.e, q))) as unknown)));
+        return this.unario(e.op, e.e.puro ? this.aval(e.e, q) : yield this.avaliarDepois(e.e, q));
       case 'bin': {
-        const a = (e.a.puro ? this.aval(e.a, q) : ((yield new Sub(this.avalG(e.a, q))) as unknown));
-        const b = (e.b.puro ? this.aval(e.b, q) : ((yield new Sub(this.avalG(e.b, q))) as unknown));
+        const a = e.a.puro ? this.aval(e.a, q) : yield this.avaliarDepois(e.a, q);
+        const b = e.b.puro ? this.aval(e.b, q) : yield this.avaliarDepois(e.b, q);
         return this.binario(e, a, b);
       }
       default:

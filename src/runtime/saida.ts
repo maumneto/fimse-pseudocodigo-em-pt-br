@@ -1,6 +1,7 @@
 /**
  * Formatação do escreva/escreval (§2.10 — Saída) e conversões do leia (§2.10 — Entrada).
  */
+import { normalizar } from '../language/keywords';
 import { TipoBasico } from './ast';
 import { erro } from './erros';
 
@@ -119,7 +120,7 @@ export function converterEntrada(linha: string, tipo: TipoBasico, decimal: 'pont
       return { ok: true, valor: Number(t.replace(',', '.')) };
     }
     case 'logico': {
-      const n = t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      const n = normalizar(t);
       if (VERDADEIROS.has(n)) return { ok: true, valor: true };
       if (FALSOS.has(n)) return { ok: true, valor: false };
       return { ok: false, mensagem: `'${t}' não é um valor lógico. Digite verdadeiro ou falso (V/F).` };

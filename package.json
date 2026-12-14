@@ -1,17 +1,24 @@
 {
   "name": "fimse-pseudocodigo",
   "displayName": "FimSe: Pseudocódigo em Português Brasileiro",
-  "description": "Pseudocódigo em português no VS Code: realce, estruturas prontas, avisos didáticos e formatação. Compatível com a sintaxe do VisuAlg, em minúsculas ou MAIÚSCULAS.",
-  "version": "1.1.0",
+  "description": "Pseudocódigo em português no VS Code: realce, estruturas prontas, avisos didáticos, formatação, execução e teste de mesa. Compatível com a sintaxe do VisuAlg, em minúsculas ou MAIÚSCULAS.",
+  "version": "1.2.0",
   "publisher": "maumneto",
   "author": {
     "name": "Maurício Moreira Neto",
     "email": "maumneto@gmail.com"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maumneto/fimse-pseudocodigo-em-pt-br.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maumneto/fimse-pseudocodigo-em-pt-br/issues"
+  },
   "icon": "icons/icone.png",
   "galleryBanner": {
-    "color": "#1E3A5F",
+    "color": "#0F1B2D",
     "theme": "dark"
   },
   "engines": {
@@ -60,8 +67,8 @@
         "firstLine": "^\\s*[Aa][Ll][Gg][Oo][Rr][Ii][Tt][Mm][Oo]\\b",
         "configuration": "./language-configuration.json",
         "icon": {
-          "light": "./icons/arquivo-claro.svg",
-          "dark": "./icons/arquivo-escuro.svg"
+          "light": "./icons/icone-simples.svg",
+          "dark": "./icons/icone-simples.svg"
         }
       }
     ],
@@ -111,6 +118,12 @@
         "title": "%cmd.parar%",
         "category": "FimSe",
         "icon": "$(debug-stop)"
+      },
+      {
+        "command": "pseudocodigo.testeDeMesa",
+        "title": "%cmd.testeDeMesa%",
+        "category": "FimSe",
+        "icon": "$(table)"
       }
     ],
     "submenus": [
@@ -137,6 +150,10 @@
           "command": "pseudocodigo.parar",
           "group": "0@1",
           "when": "pseudocodigo.executando"
+        },
+        {
+          "command": "pseudocodigo.testeDeMesa",
+          "group": "0@2"
         },
         {
           "command": "pseudocodigo.inserirEstrutura",
@@ -171,6 +188,10 @@
         {
           "command": "pseudocodigo.parar",
           "when": "pseudocodigo.executando"
+        },
+        {
+          "command": "pseudocodigo.testeDeMesa",
+          "when": "editorLangId == pseudocodigo"
         }
       ],
       "editor/title": [
@@ -183,6 +204,11 @@
           "command": "pseudocodigo.parar",
           "when": "editorLangId == pseudocodigo && pseudocodigo.executando",
           "group": "navigation@1"
+        },
+        {
+          "command": "pseudocodigo.testeDeMesa",
+          "when": "editorLangId == pseudocodigo",
+          "group": "navigation@2"
         }
       ]
     },
@@ -301,6 +327,13 @@
           "type": "boolean",
           "default": false,
           "markdownDescription": "%cfg.exec.salvarAntes%"
+        },
+        "pseudocodigo.testeDeMesa.limiteLinhas": {
+          "type": "number",
+          "default": 500,
+          "minimum": 1,
+          "maximum": 100000,
+          "markdownDescription": "%cfg.testeDeMesa.limiteLinhas%"
         }
       }
     }
